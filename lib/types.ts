@@ -9,6 +9,8 @@ export interface LocalizedText {
 export type TimeSlot = 'Morning' | 'Afternoon' | 'Evening' | 'Weekends';
 export type ClassFormat = 'In-Person' | 'Online' | 'Private 1-on-1';
 export type CertificationLevel = 'RYT-200' | 'RYT-500' | 'E-RYT 500';
+export type ProductCategory = 'Mats' | 'Props' | 'Apparel' | 'Meditation';
+export type CategoryLabels = Record<ProductCategory, string>;
 
 export interface Teacher {
   id: string;
@@ -32,13 +34,12 @@ export interface Teacher {
   bio: LocalizedText;
   featured: boolean;
 }
- 
 
 export interface Product {
   id: string;
   slug: string;
   name: LocalizedText;
-  category: 'Mats' | 'Props' | 'Apparel' | 'Meditation';
+  category: ProductCategory;
   brand: string;
   priceUsd: number;
   rating: number;
