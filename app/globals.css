@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #F7F3EB;
+  --bg-surface: #EDE6D8;
+  --border-subtle: #DFD5C3;
+  --brand-primary: #A8762E;
+  --brand-primary-hover: #8C5F20;
+  --brand-tint: #F5ECDD;
+  --accent-clay: #B85D43;
+  --ink-primary: #2B2118;
+  --ink-secondary: #635447;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-family: Arial, Helvetica, sans-serif;
+  }
+}
+ 
