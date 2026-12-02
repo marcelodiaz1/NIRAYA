@@ -57,7 +57,7 @@ interface ReservationRecord {
   status: 'pending_verification' | 'confirmed' | 'cancelled';
 }
 
-export default function YogiProfileCalendarPage() {
+export default function YogiPage() {
   const params = useParams<{ slug: string }>();
   const slug = params?.slug ?? '';
   const { locale, pick } = useLanguage();
