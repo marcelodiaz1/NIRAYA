@@ -1,11 +1,17 @@
 'use client';
 
-import { Suspense, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { useLanguage } from '@/components/LanguageProvider';
-import { ALL_CLASSES } from '@/lib/mock-data';
-import { YogaClass } from '@/lib/types';
+import {
+  LocalizedText,
+  TimeSlot,
+  YogaClass,
+  YogaLevel,
+  YogaStyle,
+} from '@/lib/types';
 import { ClassCard } from '@/components/cards/ClassCard';
 import {
   ClassFilters,
@@ -25,6 +31,59 @@ const DEFAULT_FILTERS: ClassFilterState = {
   maxPrice: 40,
 };
 
+function toLocalizedText(
+  raw: Partial<LocalizedText> | string | null | undefined,
+  fallback: string
+): LocalizedText {
+  if (raw && typeof raw === 'object') {
+    const en = raw.en || raw['zh-TW'] || raw.es || fallback;
+    return {
+      en,
+      'zh-TW': raw['zh-TW'] || en,
+      es: raw.es || en,
+    };
+  }
+  const value = typeof raw === 'string' && raw.trim() ? raw : fallback;
+  return { en: value, 'zh-TW': value, es: value };
+}
+
+function mapClassRow(row: Record<string, unknown>): YogaClass {
+  const slug = String(row.slug ?? row.id ?? '');
+  const rawFormat = String(row.class_format ?? row.classFormat ?? 'In-Person');
+  const classFormat: 'In-Person' | 'Online' =
+    rawFormat === 'Online' ? 'Online' : 'In-Person';
+
+  return {
+    id: String(row.id ?? slug),
+    slug,
+    title: toLocalizedText(row.title as Partial<LocalizedText> | string | null, slug),
+    description: toLocalizedText(
+      row.description as Partial<LocalizedText> | string | null,
+      ''
+    ),
+    style: (row.style as YogaStyle) || 'Vinyasa',
+    level: (row.level as YogaLevel) || 'All Levels',
+    classFormat,
+    teacherId: String(row.teacher_id ?? row.teacherId ?? ''),
+    teacherSlug: String(row.teacher_slug ?? row.teacherSlug ?? ''),
+    teacherName: String(row.teacher_name ?? row.teacherName ?? ''),
+    studioName: String(row.studio_name ?? row.studioName ?? ''),
+    city: String(row.city ?? ''),
+    district: String(row.district ?? ''),
+    lat: Number(row.lat ?? 0),
+    lng: Number(row.lng ?? 0),
+    scheduleDay: String(row.schedule_day ?? row.scheduleDay ?? ''),
+    timeSlot: (row.time_slot as TimeSlot) || (row.timeSlot as TimeSlot) || 'Morning',
+    scheduleTime: String(row.schedule_time ?? row.scheduleTime ?? ''),
+    durationMinutes: Number(row.duration_minutes ?? row.durationMinutes ?? 60),
+    priceUsd: Number(row.price_usd ?? row.priceUsd ?? 20),
+    spotsLeft: Number(row.spots_left ?? row.spotsLeft ?? 10),
+    maxCapacity: Number(row.max_capacity ?? row.maxCapacity ?? 15),
+    coverUrl: String(row.cover_url ?? row.coverUrl ?? ''),
+    featured: Boolean(row.featured ?? false),
+  };
+}
+
 function ClassesDirectoryContent() {
   const { t, pick } = useLanguage();
   const cp = t.classesPage;
@@ -33,25 +92,77 @@ function ClassesDirectoryContent() {
   const initialQuery = searchParams.get('q') ?? '';
   const preselectedSlug = searchParams.get('class');
 
+  const [classes, setClasses] = useState<YogaClass[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [dbError, setDbError] = useState<string | null>(null);
+
   const [filters, setFilters] = useState<ClassFilterState>({
     ...DEFAULT_FILTERS,
     query: initialQuery,
   });
   const [sortBy, setSortBy] = useState<ClassSortOption>('featured');
   const [viewMode, setViewMode] = useState<'cards' | 'table' | 'map'>('cards');
-  const [selectedClass, setSelectedClass] = useState<YogaClass | null>(() =>
-    preselectedSlug ? ALL_CLASSES.find((item) => item.slug === preselectedSlug) ?? null : null
-  );
+  const [selectedClass, setSelectedClass] = useState<YogaClass | null>(null);
+
+  useEffect(() => {
+    setFilters((prev) => ({ ...prev, query: initialQuery }));
+  }, [initialQuery]);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadClasses() {
+      setLoading(true);
+      setDbError(null);
+
+      try {
+        const supabase = getSupabaseBrowserClient();
+        const { data, error } = await supabase
+          .from('classes')
+          .select('*')
+          .order('featured', { ascending: false });
+
+        if (!active) return;
+
+        if (error) {
+          setDbError(error.message);
+          setClasses([]);
+          return;
+        }
+
+        const mapped = (data ?? []).map((row) =>
+          mapClassRow(row as Record<string, unknown>)
+        );
+        setClasses(mapped);
+
+        if (preselectedSlug) {
+          const matched = mapped.find((item) => item.slug === preselectedSlug) ?? null;
+          setSelectedClass(matched);
+        }
+      } catch (err) {
+        if (!active) return;
+        setDbError(err instanceof Error ? err.message : 'Failed to load classes');
+        setClasses([]);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    loadClasses();
+    return () => {
+      active = false;
+    };
+  }, [preselectedSlug]);
 
   const cities = useMemo(
-    () => Array.from(new Set(ALL_CLASSES.map((item) => item.city))).sort(),
-    []
+    () => Array.from(new Set(classes.map((item) => item.city).filter(Boolean))).sort(),
+    [classes]
   );
 
   const filteredClasses = useMemo(() => {
     const q = filters.query.trim().toLowerCase();
 
-    const matches = ALL_CLASSES.filter((item) => {
+    const matches = classes.filter((item) => {
       if (filters.city && item.city !== filters.city) return false;
       if (filters.style && item.style !== filters.style) return false;
       if (filters.level && item.level !== filters.level) return false;
@@ -97,7 +208,7 @@ function ClassesDirectoryContent() {
           return Number(b.featured) - Number(a.featured) || a.priceUsd - b.priceUsd;
       }
     });
-  }, [filters, sortBy]);
+  }, [classes, filters, sortBy]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -111,6 +222,12 @@ function ClassesDirectoryContent() {
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-[#635447] sm:text-base">{cp.subtitle}</p>
       </div>
+
+      {dbError && (
+        <div className="mb-6 rounded-2xl border border-[#B85D43]/40 bg-[#B85D43]/10 px-4 py-3 text-xs font-medium text-[#B85D43]">
+          Database query error: {dbError}
+        </div>
+      )}
 
       {/* Filters & Sorting Bar */}
       <ClassFilters
@@ -127,7 +244,16 @@ function ClassesDirectoryContent() {
 
       {/* Directory Content */}
       <div className="mt-8">
-        {filteredClasses.length === 0 ? (
+        {loading ? (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2].map((i) => (
+              <div
+                key={i}
+                className="h-64 animate-pulse rounded-2xl border border-[#DFD5C3] bg-white/70 p-5"
+              />
+            ))}
+          </div>
+        ) : filteredClasses.length === 0 ? (
           <div className="rounded-2xl border border-[#DFD5C3] bg-white px-6 py-16 text-center">
             <h3 className="text-lg font-bold text-[#2B2118]">{cp.emptyTitle}</h3>
             <p className="mt-1 text-sm text-[#635447]">{cp.emptySub}</p>

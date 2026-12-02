@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { useLanguage } from '@/components/LanguageProvider';
-import { FEATURED_TEACHERS, POPULAR_CLASSES, FEATURED_PRODUCTS } from '@/lib/mock-data';
 import { TeacherCard } from '@/components/cards/TeacherCard';
 import { ClassCard } from '@/components/cards/ClassCard';
 import { ProductCard } from '@/components/cards/ProductCard';
@@ -86,7 +85,7 @@ function mapTeacherRow(row: Record<string, unknown>): Teacher {
     reviewCount: Number(row.review_count ?? row.reviewCount ?? 0),
     hourlyRateUsd: Number(row.hourly_rate_usd ?? row.hourlyRateUsd ?? 40),
     bio: toLocalizedText(row.bio as Partial<LocalizedText> | string | null, ''),
-    featured: Boolean(row.featured ?? true),
+    featured: Boolean(row.featured ?? false),
   };
 }
 
@@ -123,7 +122,7 @@ function mapClassRow(row: Record<string, unknown>): YogaClass {
     spotsLeft: Number(row.spots_left ?? row.spotsLeft ?? 10),
     maxCapacity: Number(row.max_capacity ?? row.maxCapacity ?? 15),
     coverUrl: String(row.cover_url ?? row.coverUrl ?? ''),
-    featured: Boolean(row.featured ?? true),
+    featured: Boolean(row.featured ?? false),
   };
 }
 
@@ -148,8 +147,21 @@ function mapProductRow(row: Record<string, unknown>): Product {
     badge: row.badge
       ? toLocalizedText(row.badge as Partial<LocalizedText> | string | null, '')
       : undefined,
-    featured: Boolean(row.featured ?? true),
+    featured: Boolean(row.featured ?? false),
   };
+}
+
+function CardsSkeleton() {
+  return (
+    <div className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {[0, 1, 2].map((i) => (
+        <div
+          key={i}
+          className="h-64 animate-pulse rounded-2xl border border-[#DFD5C3] bg-white/70 p-5"
+        />
+      ))}
+    </div>
+  );
 }
 
 export default function HomePage() {
@@ -157,9 +169,11 @@ export default function HomePage() {
   const [parallaxY, setParallaxY] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
-  const [featuredTeachers, setFeaturedTeachers] = useState<Teacher[]>(FEATURED_TEACHERS);
-  const [popularClasses, setPopularClasses] = useState<YogaClass[]>(POPULAR_CLASSES);
-  const [featuredProducts, setFeaturedProducts] = useState<Product[]>(FEATURED_PRODUCTS);
+  const [featuredTeachers, setFeaturedTeachers] = useState<Teacher[]>([]);
+  const [popularClasses, setPopularClasses] = useState<YogaClass[]>([]);
+  const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [dbError, setDbError] = useState<string | null>(null);
 
   const { t } = useLanguage();
   const router = useRouter();
@@ -186,36 +200,50 @@ export default function HomePage() {
     let active = true;
 
     async function loadHomeData() {
+      setLoading(true);
+      setDbError(null);
+
       try {
         const supabase = getSupabaseBrowserClient();
 
         const [teachersRes, classesRes, productsRes] = await Promise.all([
-          supabase.from('teachers').select('*').limit(6),
-          supabase.from('classes').select('*').limit(6),
-          supabase.from('products').select('*').limit(6),
+          supabase.from('teachers').select('*').order('featured', { ascending: false }).limit(6),
+          supabase.from('classes').select('*').order('featured', { ascending: false }).limit(6),
+          supabase.from('products').select('*').order('featured', { ascending: false }).limit(6),
         ]);
 
         if (!active) return;
 
-        if (!teachersRes.error && teachersRes.data && teachersRes.data.length > 0) {
-          const mapped = teachersRes.data.map((r) => mapTeacherRow(r as Record<string, unknown>));
-          const featured = mapped.filter((item) => item.featured);
-          setFeaturedTeachers((featured.length > 0 ? featured : mapped).slice(0, 3));
+        const firstError = teachersRes.error || classesRes.error || productsRes.error;
+        if (firstError) {
+          setDbError(firstError.message);
         }
 
-        if (!classesRes.error && classesRes.data && classesRes.data.length > 0) {
-          const mapped = classesRes.data.map((r) => mapClassRow(r as Record<string, unknown>));
-          const featured = mapped.filter((item) => item.featured);
-          setPopularClasses((featured.length > 0 ? featured : mapped).slice(0, 3));
-        }
+        const teachers = (teachersRes.data ?? []).map((r) =>
+          mapTeacherRow(r as Record<string, unknown>)
+        );
+        const featuredT = teachers.filter((item) => item.featured);
+        setFeaturedTeachers((featuredT.length > 0 ? featuredT : teachers).slice(0, 3));
 
-        if (!productsRes.error && productsRes.data && productsRes.data.length > 0) {
-          const mapped = productsRes.data.map((r) => mapProductRow(r as Record<string, unknown>));
-          const featured = mapped.filter((item) => item.featured);
-          setFeaturedProducts((featured.length > 0 ? featured : mapped).slice(0, 3));
-        }
-      } catch {
-        // Keep initial mock fallback arrays on network/client errors
+        const classes = (classesRes.data ?? []).map((r) =>
+          mapClassRow(r as Record<string, unknown>)
+        );
+        const featuredC = classes.filter((item) => item.featured);
+        setPopularClasses((featuredC.length > 0 ? featuredC : classes).slice(0, 3));
+
+        const products = (productsRes.data ?? []).map((r) =>
+          mapProductRow(r as Record<string, unknown>)
+        );
+        const featuredP = products.filter((item) => item.featured);
+        setFeaturedProducts((featuredP.length > 0 ? featuredP : products).slice(0, 3));
+      } catch (err) {
+        if (!active) return;
+        setDbError(err instanceof Error ? err.message : 'Failed to load database records');
+        setFeaturedTeachers([]);
+        setPopularClasses([]);
+        setFeaturedProducts([]);
+      } finally {
+        if (active) setLoading(false);
       }
     }
 
@@ -331,6 +359,14 @@ export default function HomePage() {
         </div>
       </section>
 
+      {dbError && (
+        <div className="mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="rounded-2xl border border-[#B85D43]/40 bg-[#B85D43]/10 px-4 py-3 text-xs font-medium text-[#B85D43]">
+            Database query error: {dbError}
+          </div>
+        </div>
+      )}
+
       {/* Featured Yogis */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
@@ -348,11 +384,19 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {featuredTeachers.map((teacher) => (
-            <TeacherCard key={teacher.id} teacher={teacher} />
-          ))}
-        </div>
+        {loading ? (
+          <CardsSkeleton />
+        ) : featuredTeachers.length > 0 ? (
+          <div className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {featuredTeachers.map((teacher) => (
+              <TeacherCard key={teacher.id} teacher={teacher} />
+            ))}
+          </div>
+        ) : (
+          <div className="mt-7 rounded-2xl border border-[#DFD5C3] bg-white p-8 text-center text-sm text-[#635447]">
+            No instructors found in the database yet.
+          </div>
+        )}
       </section>
 
       {/* Popular Yoga Classes */}
@@ -373,11 +417,19 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {popularClasses.map((yogaClass) => (
-              <ClassCard key={yogaClass.id} yogaClass={yogaClass} />
-            ))}
-          </div>
+          {loading ? (
+            <CardsSkeleton />
+          ) : popularClasses.length > 0 ? (
+            <div className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {popularClasses.map((yogaClass) => (
+                <ClassCard key={yogaClass.id} yogaClass={yogaClass} />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-7 rounded-2xl border border-[#DFD5C3] bg-white p-8 text-center text-sm text-[#635447]">
+              No classes found in the database yet.
+            </div>
+          )}
         </div>
       </section>
 
@@ -398,11 +450,19 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {featuredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        {loading ? (
+          <CardsSkeleton />
+        ) : featuredProducts.length > 0 ? (
+          <div className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {featuredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        ) : (
+          <div className="mt-7 rounded-2xl border border-[#DFD5C3] bg-white p-8 text-center text-sm text-[#635447]">
+            No products found in the database yet.
+          </div>
+        )}
       </section>
 
       {/* Instructor / Studio Partner CTA */}

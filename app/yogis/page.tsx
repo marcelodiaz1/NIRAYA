@@ -1,11 +1,18 @@
 'use client';
 
-import { Suspense, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { useLanguage } from '@/components/LanguageProvider';
-import { ALL_TEACHERS } from '@/lib/mock-data';
-import { Teacher } from '@/lib/types';
+import {
+  CertificationLevel,
+  ClassFormat,
+  Locale,
+  LocalizedText,
+  Teacher,
+  TimeSlot,
+} from '@/lib/types';
 import { TeacherCard } from '@/components/cards/TeacherCard';
 import { YogiFilters, YogiFilterState, YogiSortOption } from '@/components/yogis/YogiFilters';
 import { YogiTable } from '@/components/yogis/YogiTable';
@@ -22,34 +29,126 @@ const INITIAL_FILTERS: YogiFilterState = {
   maxRate: 80,
 };
 
+function toLocalizedText(
+  raw: Partial<LocalizedText> | string | null | undefined,
+  fallback: string
+): LocalizedText {
+  if (raw && typeof raw === 'object') {
+    const en = raw.en || raw['zh-TW'] || raw.es || fallback;
+    return {
+      en,
+      'zh-TW': raw['zh-TW'] || en,
+      es: raw.es || en,
+    };
+  }
+  const value = typeof raw === 'string' && raw.trim() ? raw : fallback;
+  return { en: value, 'zh-TW': value, es: value };
+}
+
+function mapTeacherRow(row: Record<string, unknown>): Teacher {
+  const slug = String(row.slug ?? row.id ?? '');
+  return {
+    id: String(row.id ?? slug),
+    slug,
+    name: String(row.name ?? 'Instructor'),
+    avatarUrl: String(row.avatar_url ?? row.avatarUrl ?? ''),
+    city: String(row.city ?? ''),
+    district: String(row.district ?? ''),
+    country: String(row.country ?? ''),
+    lat: Number(row.lat ?? 0),
+    lng: Number(row.lng ?? 0),
+    specialties: Array.isArray(row.specialties) ? (row.specialties as string[]) : [],
+    languages: Array.isArray(row.languages) ? (row.languages as Locale[]) : ['en'],
+    availability: Array.isArray(row.availability) ? (row.availability as TimeSlot[]) : [],
+    classFormats: Array.isArray(row.class_formats)
+      ? (row.class_formats as ClassFormat[])
+      : Array.isArray(row.classFormats)
+        ? (row.classFormats as ClassFormat[])
+        : ['In-Person'],
+    certification: (row.certification as CertificationLevel) || 'RYT-200',
+    yearsExperience: Number(row.years_experience ?? row.yearsExperience ?? 3),
+    rating: Number(row.rating ?? 5),
+    reviewCount: Number(row.review_count ?? row.reviewCount ?? 0),
+    hourlyRateUsd: Number(row.hourly_rate_usd ?? row.hourlyRateUsd ?? 40),
+    bio: toLocalizedText(row.bio as Partial<LocalizedText> | string | null, ''),
+    featured: Boolean(row.featured ?? false),
+  };
+}
+
 function YogisDirectoryContent() {
   const { t, pick } = useLanguage();
   const yp = t.yogisPage;
   const searchParams = useSearchParams();
   const preselectedSlug = searchParams.get('teacher');
 
+  const [teachers, setTeachers] = useState<Teacher[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [dbError, setDbError] = useState<string | null>(null);
+
   const [filters, setFilters] = useState<YogiFilterState>(INITIAL_FILTERS);
   const [sortBy, setSortBy] = useState<YogiSortOption>('featured');
   const [viewMode, setViewMode] = useState<'cards' | 'table' | 'map'>('cards');
-  const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(() =>
-    preselectedSlug ? ALL_TEACHERS.find((item) => item.slug === preselectedSlug) ?? null : null
-  );
+  const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
 
-  // Derive unique cities & styles dynamically (works identically with Supabase data)
+  useEffect(() => {
+    let active = true;
+
+    async function loadTeachers() {
+      setLoading(true);
+      setDbError(null);
+
+      try {
+        const supabase = getSupabaseBrowserClient();
+        const { data, error } = await supabase
+          .from('teachers')
+          .select('*')
+          .order('featured', { ascending: false });
+
+        if (!active) return;
+
+        if (error) {
+          setDbError(error.message);
+          setTeachers([]);
+          return;
+        }
+
+        const mapped = (data ?? []).map((row) =>
+          mapTeacherRow(row as Record<string, unknown>)
+        );
+        setTeachers(mapped);
+
+        if (preselectedSlug) {
+          const matched = mapped.find((item) => item.slug === preselectedSlug) ?? null;
+          setSelectedTeacher(matched);
+        }
+      } catch (err) {
+        if (!active) return;
+        setDbError(err instanceof Error ? err.message : 'Failed to load teachers');
+        setTeachers([]);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    loadTeachers();
+    return () => {
+      active = false;
+    };
+  }, [preselectedSlug]);
+
   const cities = useMemo(
-    () => Array.from(new Set(ALL_TEACHERS.map((item) => item.city))).sort(),
-    []
+    () => Array.from(new Set(teachers.map((item) => item.city).filter(Boolean))).sort(),
+    [teachers]
   );
   const styles = useMemo(
-    () => Array.from(new Set(ALL_TEACHERS.flatMap((item) => item.specialties))).sort(),
-    []
+    () => Array.from(new Set(teachers.flatMap((item) => item.specialties).filter(Boolean))).sort(),
+    [teachers]
   );
 
-  // Filter + Sort pipeline
   const filteredTeachers = useMemo(() => {
     const q = filters.query.trim().toLowerCase();
 
-    const matches = ALL_TEACHERS.filter((teacher) => {
+    const matches = teachers.filter((teacher) => {
       if (filters.city && teacher.city !== filters.city) return false;
       if (filters.style && !teacher.specialties.includes(filters.style)) return false;
       if (filters.schedule && !teacher.availability.includes(filters.schedule)) return false;
@@ -95,7 +194,7 @@ function YogisDirectoryContent() {
           return Number(b.featured) - Number(a.featured) || b.rating - a.rating;
       }
     });
-  }, [filters, sortBy]);
+  }, [teachers, filters, sortBy]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -109,6 +208,12 @@ function YogisDirectoryContent() {
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-[#635447] sm:text-base">{yp.subtitle}</p>
       </div>
+
+      {dbError && (
+        <div className="mb-6 rounded-2xl border border-[#B85D43]/40 bg-[#B85D43]/10 px-4 py-3 text-xs font-medium text-[#B85D43]">
+          Database query error: {dbError}
+        </div>
+      )}
 
       {/* Filters & Sorting Bar */}
       <YogiFilters
@@ -126,7 +231,16 @@ function YogisDirectoryContent() {
 
       {/* Directory Content */}
       <div className="mt-8">
-        {filteredTeachers.length === 0 ? (
+        {loading ? (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2].map((i) => (
+              <div
+                key={i}
+                className="h-64 animate-pulse rounded-2xl border border-[#DFD5C3] bg-white/70 p-5"
+              />
+            ))}
+          </div>
+        ) : filteredTeachers.length === 0 ? (
           <div className="rounded-2xl border border-[#DFD5C3] bg-white px-6 py-16 text-center">
             <h3 className="text-lg font-bold text-[#2B2118]">{yp.emptyTitle}</h3>
             <p className="mt-1 text-sm text-[#635447]">{yp.emptySub}</p>
@@ -141,7 +255,11 @@ function YogisDirectoryContent() {
         ) : viewMode === 'cards' ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {filteredTeachers.map((teacher) => (
-              <div key={teacher.id} onClick={() => setSelectedTeacher(teacher)} className="cursor-pointer">
+              <div
+                key={teacher.id}
+                onClick={() => setSelectedTeacher(teacher)}
+                className="cursor-pointer"
+              >
                 <TeacherCard teacher={teacher} />
               </div>
             ))}
