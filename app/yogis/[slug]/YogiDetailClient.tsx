@@ -7,7 +7,6 @@ import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { ALL_CLASSES, ALL_TEACHERS } from '@/lib/mock-data';
 import { useLanguage } from '@/components/LanguageProvider';
 import { DAY_KEYS, translations } from '@/lib/translations';
-import YogiDetailClient from './YogiDetailClient';
 
 interface YogiProfileView {
   id: string;
@@ -56,10 +55,8 @@ interface ReservationRecord {
   receipt_code: string;
   status: 'pending_verification' | 'confirmed' | 'cancelled';
 }
-
-export default function YogiProfileCalendarPage() {
-  const params = useParams<{ slug: string }>();
-  const slug = params?.slug ?? '';
+export default function YogiDetailClient({ slug }: { slug: string }) { 
+  const params = useParams<{ slug: string }>(); 
   const { locale, pick } = useLanguage();
   const c = translations[locale].yogiProfile;
   const [yogi, setYogi] = useState<YogiProfileView | null>(null);
