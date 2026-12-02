@@ -29,7 +29,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const recipient = process.env.CONTACT_RECIPIENT_EMAIL || 'marcelo.taiwan3@gmail.com';
+    const recipient = process.env.CONTACT_RECIPIENT_EMAIL || 'marcelo.diaz.santis@gmail.com';
 
     const { error } = await resend.emails.send({
       from: 'NIRAYA Contact <onboarding@resend.dev>',
