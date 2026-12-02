@@ -224,10 +224,10 @@ function ContactPageContent() {
                   {cp.directEmailLabel}
                 </span>
                 <a
-                  href="mailto:marcelo.taiwan3@gmail.com"
+                  href="mailto:marcelo.diaz.santis@gmail.com"
                   className="mt-0.5 inline-block font-semibold text-[#2B2118] hover:text-[#A8762E]"
                 >
-                  marcelo.taiwan3@gmail.com
+                  marcelo.diaz.santis@gmail.com
                 </a>
               </div>
 
