@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Suspense, useEffect, useMemo, useState } from 'react';
@@ -14,9 +15,12 @@ import {
   TimeSlot,
 } from '@/lib/types';
 import { TeacherCard } from '@/components/cards/TeacherCard';
-import { YogiFilters, YogiFilterState, YogiSortOption } from '@/components/yogis/YogiFilters';
+import {
+  YogiFilters,
+  YogiFilterState,
+  YogiSortOption,
+} from '@/components/yogis/YogiFilters';
 import { YogiTable } from '@/components/yogis/YogiTable';
-import { YogiMap } from '@/components/yogis/YogiMap';
 
 const INITIAL_FILTERS: YogiFilterState = {
   query: '',
@@ -35,18 +39,27 @@ function toLocalizedText(
 ): LocalizedText {
   if (raw && typeof raw === 'object') {
     const en = raw.en || raw['zh-TW'] || raw.es || fallback;
+
     return {
       en,
       'zh-TW': raw['zh-TW'] || en,
       es: raw.es || en,
     };
   }
-  const value = typeof raw === 'string' && raw.trim() ? raw : fallback;
-  return { en: value, 'zh-TW': value, es: value };
+
+  const value =
+    typeof raw === 'string' && raw.trim() ? raw : fallback;
+
+  return {
+    en: value,
+    'zh-TW': value,
+    es: value,
+  };
 }
 
 function mapTeacherRow(row: Record<string, unknown>): Teacher {
   const slug = String(row.slug ?? row.id ?? '');
+
   return {
     id: String(row.id ?? slug),
     slug,
@@ -57,20 +70,36 @@ function mapTeacherRow(row: Record<string, unknown>): Teacher {
     country: String(row.country ?? ''),
     lat: Number(row.lat ?? 0),
     lng: Number(row.lng ?? 0),
-    specialties: Array.isArray(row.specialties) ? (row.specialties as string[]) : [],
-    languages: Array.isArray(row.languages) ? (row.languages as Locale[]) : ['en'],
-    availability: Array.isArray(row.availability) ? (row.availability as TimeSlot[]) : [],
+    specialties: Array.isArray(row.specialties)
+      ? (row.specialties as string[])
+      : [],
+    languages: Array.isArray(row.languages)
+      ? (row.languages as Locale[])
+      : ['en'],
+    availability: Array.isArray(row.availability)
+      ? (row.availability as TimeSlot[])
+      : [],
     classFormats: Array.isArray(row.class_formats)
       ? (row.class_formats as ClassFormat[])
       : Array.isArray(row.classFormats)
         ? (row.classFormats as ClassFormat[])
         : ['In-Person'],
-    certification: (row.certification as CertificationLevel) || 'RYT-200',
-    yearsExperience: Number(row.years_experience ?? row.yearsExperience ?? 3),
+    certification:
+      (row.certification as CertificationLevel) || 'RYT-200',
+    yearsExperience: Number(
+      row.years_experience ?? row.yearsExperience ?? 3
+    ),
     rating: Number(row.rating ?? 5),
-    reviewCount: Number(row.review_count ?? row.reviewCount ?? 0),
-    hourlyRateUsd: Number(row.hourly_rate_usd ?? row.hourlyRateUsd ?? 40),
-    bio: toLocalizedText(row.bio as Partial<LocalizedText> | string | null, ''),
+    reviewCount: Number(
+      row.review_count ?? row.reviewCount ?? 0
+    ),
+    hourlyRateUsd: Number(
+      row.hourly_rate_usd ?? row.hourlyRateUsd ?? 40
+    ),
+    bio: toLocalizedText(
+      row.bio as Partial<LocalizedText> | string | null,
+      ''
+    ),
     featured: Boolean(row.featured ?? false),
   };
 }
@@ -78,6 +107,7 @@ function mapTeacherRow(row: Record<string, unknown>): Teacher {
 function YogisDirectoryContent() {
   const { t, pick } = useLanguage();
   const yp = t.yogisPage;
+
   const searchParams = useSearchParams();
   const preselectedSlug = searchParams.get('teacher');
 
@@ -85,10 +115,18 @@ function YogisDirectoryContent() {
   const [loading, setLoading] = useState(true);
   const [dbError, setDbError] = useState<string | null>(null);
 
-  const [filters, setFilters] = useState<YogiFilterState>(INITIAL_FILTERS);
-  const [sortBy, setSortBy] = useState<YogiSortOption>('featured');
-  const [viewMode, setViewMode] = useState<'cards' | 'table' | 'map'>('cards');
-  const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
+  const [filters, setFilters] =
+    useState<YogiFilterState>(INITIAL_FILTERS);
+
+  const [sortBy, setSortBy] =
+    useState<YogiSortOption>('featured');
+
+  // Only Cards and Table views are available.
+  const [viewMode, setViewMode] =
+    useState<'cards' | 'table'>('cards');
+
+  const [selectedTeacher, setSelectedTeacher] =
+    useState<Teacher | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -99,6 +137,7 @@ function YogisDirectoryContent() {
 
       try {
         const supabase = getSupabaseBrowserClient();
+
         const { data, error } = await supabase
           .from('teachers')
           .select('*')
@@ -115,15 +154,26 @@ function YogisDirectoryContent() {
         const mapped = (data ?? []).map((row) =>
           mapTeacherRow(row as Record<string, unknown>)
         );
+
         setTeachers(mapped);
 
         if (preselectedSlug) {
-          const matched = mapped.find((item) => item.slug === preselectedSlug) ?? null;
+          const matched =
+            mapped.find(
+              (item) => item.slug === preselectedSlug
+            ) ?? null;
+
           setSelectedTeacher(matched);
         }
       } catch (err) {
         if (!active) return;
-        setDbError(err instanceof Error ? err.message : 'Failed to load teachers');
+
+        setDbError(
+          err instanceof Error
+            ? err.message
+            : 'Failed to load teachers'
+        );
+
         setTeachers([]);
       } finally {
         if (active) setLoading(false);
@@ -131,17 +181,33 @@ function YogisDirectoryContent() {
     }
 
     loadTeachers();
+
     return () => {
       active = false;
     };
   }, [preselectedSlug]);
 
   const cities = useMemo(
-    () => Array.from(new Set(teachers.map((item) => item.city).filter(Boolean))).sort(),
+    () =>
+      Array.from(
+        new Set(
+          teachers
+            .map((item) => item.city)
+            .filter(Boolean)
+        )
+      ).sort(),
     [teachers]
   );
+
   const styles = useMemo(
-    () => Array.from(new Set(teachers.flatMap((item) => item.specialties).filter(Boolean))).sort(),
+    () =>
+      Array.from(
+        new Set(
+          teachers
+            .flatMap((item) => item.specialties)
+            .filter(Boolean)
+        )
+      ).sort(),
     [teachers]
   );
 
@@ -149,13 +215,41 @@ function YogisDirectoryContent() {
     const q = filters.query.trim().toLowerCase();
 
     const matches = teachers.filter((teacher) => {
-      if (filters.city && teacher.city !== filters.city) return false;
-      if (filters.style && !teacher.specialties.includes(filters.style)) return false;
-      if (filters.schedule && !teacher.availability.includes(filters.schedule)) return false;
-      if (filters.format && !teacher.classFormats.includes(filters.format)) return false;
-      if (filters.language && !teacher.languages.includes(filters.language)) return false;
-      if (filters.certification && teacher.certification !== filters.certification) return false;
-      if (teacher.hourlyRateUsd > filters.maxRate) return false;
+      if (filters.city && teacher.city !== filters.city)
+        return false;
+
+      if (
+        filters.style &&
+        !teacher.specialties.includes(filters.style)
+      )
+        return false;
+
+      if (
+        filters.schedule &&
+        !teacher.availability.includes(filters.schedule)
+      )
+        return false;
+
+      if (
+        filters.format &&
+        !teacher.classFormats.includes(filters.format)
+      )
+        return false;
+
+      if (
+        filters.language &&
+        !teacher.languages.includes(filters.language)
+      )
+        return false;
+
+      if (
+        filters.certification &&
+        teacher.certification !== filters.certification
+      )
+        return false;
+
+      if (teacher.hourlyRateUsd > filters.maxRate)
+        return false;
 
       if (q) {
         const haystack = [
@@ -171,6 +265,7 @@ function YogisDirectoryContent() {
         ]
           .join(' ')
           .toLowerCase();
+
         if (!haystack.includes(q)) return false;
       }
 
@@ -181,41 +276,55 @@ function YogisDirectoryContent() {
       switch (sortBy) {
         case 'ratingDesc':
           return b.rating - a.rating;
+
         case 'reviewsDesc':
           return b.reviewCount - a.reviewCount;
+
         case 'experienceDesc':
           return b.yearsExperience - a.yearsExperience;
+
         case 'rateAsc':
           return a.hourlyRateUsd - b.hourlyRateUsd;
+
         case 'rateDesc':
           return b.hourlyRateUsd - a.hourlyRateUsd;
+
         case 'featured':
         default:
-          return Number(b.featured) - Number(a.featured) || b.rating - a.rating;
+          return (
+            Number(b.featured) - Number(a.featured) ||
+            b.rating - a.rating
+          );
       }
     });
   }, [teachers, filters, sortBy]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+
       {/* Page Header */}
       <div className="mb-8">
         <span className="inline-block rounded-full bg-[#F5ECDD] px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#8C5F20]">
           {yp.eyebrow}
         </span>
+
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#2B2118] sm:text-4xl">
           {yp.title}
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-[#635447] sm:text-base">{yp.subtitle}</p>
+
+        <p className="mt-2 max-w-2xl text-sm text-[#635447] sm:text-base">
+          {yp.subtitle}
+        </p>
       </div>
 
+      {/* Database Error */}
       {dbError && (
         <div className="mb-6 rounded-2xl border border-[#B85D43]/40 bg-[#B85D43]/10 px-4 py-3 text-xs font-medium text-[#B85D43]">
           Database query error: {dbError}
         </div>
       )}
 
-      {/* Filters & Sorting Bar */}
+      {/* Filters, Sorting and View Selection */}
       <YogiFilters
         filters={filters}
         onChange={setFilters}
@@ -226,11 +335,16 @@ function YogisDirectoryContent() {
         onSortChange={setSortBy}
         resultCount={filteredTeachers.length}
         viewMode={viewMode}
-        onViewModeChange={setViewMode}
+        onViewModeChange={(mode) => {
+          if (mode === 'cards' || mode === 'table') {
+            setViewMode(mode);
+          }
+        }}
       />
 
       {/* Directory Content */}
       <div className="mt-8">
+
         {loading ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2].map((i) => (
@@ -242,8 +356,14 @@ function YogisDirectoryContent() {
           </div>
         ) : filteredTeachers.length === 0 ? (
           <div className="rounded-2xl border border-[#DFD5C3] bg-white px-6 py-16 text-center">
-            <h3 className="text-lg font-bold text-[#2B2118]">{yp.emptyTitle}</h3>
-            <p className="mt-1 text-sm text-[#635447]">{yp.emptySub}</p>
+            <h3 className="text-lg font-bold text-[#2B2118]">
+              {yp.emptyTitle}
+            </h3>
+
+            <p className="mt-1 text-sm text-[#635447]">
+              {yp.emptySub}
+            </p>
+
             <button
               type="button"
               onClick={() => setFilters(INITIAL_FILTERS)}
@@ -264,10 +384,11 @@ function YogisDirectoryContent() {
               </div>
             ))}
           </div>
-        ) : viewMode === 'table' ? (
-          <YogiTable teachers={filteredTeachers} onSelectTeacher={setSelectedTeacher} />
         ) : (
-          <YogiMap teachers={filteredTeachers} onSelectTeacher={setSelectedTeacher} />
+          <YogiTable
+            teachers={filteredTeachers}
+            onSelectTeacher={setSelectedTeacher}
+          />
         )}
       </div>
 
@@ -282,33 +403,47 @@ function YogisDirectoryContent() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
+
               <div className="flex items-center gap-4">
                 <img
                   src={selectedTeacher.avatarUrl}
                   alt={selectedTeacher.name}
                   className="h-16 w-16 rounded-full object-cover ring-2 ring-[#A8762E]"
                 />
+
                 <div>
-                  <h3 className="text-xl font-bold text-[#2B2118]">{selectedTeacher.name}</h3>
+                  <h3 className="text-xl font-bold text-[#2B2118]">
+                    {selectedTeacher.name}
+                  </h3>
+
                   <p className="text-xs text-[#635447]">
-                    {selectedTeacher.district}, {selectedTeacher.city}, {selectedTeacher.country}
+                    {selectedTeacher.district},{' '}
+                    {selectedTeacher.city},{' '}
+                    {selectedTeacher.country}
                   </p>
+
                   <p className="mt-1 text-xs font-semibold text-[#8C5F20]">
-                    {selectedTeacher.certification} · {selectedTeacher.yearsExperience} {yp.yrsExp} · ★{' '}
+                    {selectedTeacher.certification} ·{' '}
+                    {selectedTeacher.yearsExperience}{' '}
+                    {yp.yrsExp} · ★{' '}
                     {selectedTeacher.rating.toFixed(1)}
                   </p>
                 </div>
               </div>
+
               <button
                 type="button"
                 onClick={() => setSelectedTeacher(null)}
+                aria-label="Close profile"
                 className="rounded-lg border border-[#DFD5C3] bg-white px-2.5 py-1 text-xs font-bold text-[#2B2118]"
               >
                 ✕
               </button>
             </div>
 
-            <p className="mt-4 text-sm leading-relaxed text-[#2B2118]">{pick(selectedTeacher.bio)}</p>
+            <p className="mt-4 text-sm leading-relaxed text-[#2B2118]">
+              {pick(selectedTeacher.bio)}
+            </p>
 
             <div className="mt-4 flex flex-wrap gap-1.5">
               {selectedTeacher.specialties.map((s) => (
@@ -323,17 +458,31 @@ function YogisDirectoryContent() {
 
             <div className="mt-4 rounded-2xl border border-[#DFD5C3] bg-white p-3.5 text-xs text-[#635447]">
               <div>
-                <strong className="text-[#2B2118]">{yp.table.schedule}:</strong>{' '}
-                {selectedTeacher.availability.map((slot) => yp.scheduleLabels[slot]).join(', ')} (
-                {selectedTeacher.classFormats.map((fmt) => yp.formatLabels[fmt]).join(' · ')})
+                <strong className="text-[#2B2118]">
+                  {yp.table.schedule}:
+                </strong>{' '}
+                {selectedTeacher.availability
+                  .map((slot) => yp.scheduleLabels[slot])
+                  .join(', ')}{' '}
+                (
+                {selectedTeacher.classFormats
+                  .map((fmt) => yp.formatLabels[fmt])
+                  .join(' · ')}
+                )
               </div>
             </div>
 
             <div className="mt-6 flex items-center justify-between">
               <div>
-                <span className="text-xl font-bold text-[#2B2118]">${selectedTeacher.hourlyRateUsd}</span>
-                <span className="text-xs text-[#635447]"> {t.cards.perHour}</span>
+                <span className="text-xl font-bold text-[#2B2118]">
+                  ${selectedTeacher.hourlyRateUsd}
+                </span>
+
+                <span className="text-xs text-[#635447]">
+                  {' '}{t.cards.perHour}
+                </span>
               </div>
+
               <Link
                 href={`/yogis/${selectedTeacher.slug}`}
                 className="rounded-xl bg-[#A8762E] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#8C5F20]"
@@ -350,7 +499,13 @@ function YogisDirectoryContent() {
 
 export default function YogisPage() {
   return (
-    <Suspense fallback={<div className="p-12 text-center text-sm text-[#635447]">Loading Yogis...</div>}>
+    <Suspense
+      fallback={
+        <div className="p-12 text-center text-sm text-[#635447]">
+          Loading Yogis...
+        </div>
+      }
+    >
       <YogisDirectoryContent />
     </Suspense>
   );

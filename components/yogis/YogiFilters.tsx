@@ -31,8 +31,9 @@ interface YogiFiltersProps {
   sortBy: YogiSortOption;
   onSortChange: (sort: YogiSortOption) => void;
   resultCount: number;
-  viewMode: 'cards' | 'table' | 'map';
-  onViewModeChange: (mode: 'cards' | 'table' | 'map') => void;
+  viewMode: 'cards' | 'table' ;
+  
+  onViewModeChange: (mode: 'cards' | 'table' ) => void;
 }
 
 const SCHEDULES: TimeSlot[] = ['Morning', 'Afternoon', 'Evening', 'Weekends'];
@@ -206,7 +207,7 @@ export function YogiFilters({
             aria-label="Directory View Switcher"
             className="flex items-center rounded-xl border border-[#DFD5C3] bg-[#F7F3EB] p-1"
           >
-            {(['cards', 'table', 'map'] as const).map((mode) => (
+            {(['cards', 'table'] as const).map((mode) => (
               <button
                 key={mode}
                 type="button"

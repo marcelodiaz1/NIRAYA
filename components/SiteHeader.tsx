@@ -104,6 +104,7 @@ export function SiteHeader() {
     { href: '/yogis', label: t.nav.yogis },
     { href: '/classes', label: t.nav.classes },
     { href: '/products', label: t.nav.products },
+    { href: '/retreats', label: t.nav.retreats },
     { href: '/contact', label: t.nav.contact },
   ];
 
