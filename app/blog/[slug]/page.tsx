@@ -7,7 +7,7 @@ import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { useLanguage } from '@/components/LanguageProvider';
 import { translations } from '@/lib/translations';
 import { Locale } from '@/lib/types';
-
+export const dynamic = 'force-dynamic';
 interface LocalizedText {
   en: string;
   'zh-TW'?: string;
