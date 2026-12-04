@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
@@ -54,7 +54,6 @@ function resolveText(val: string | LocalizedText | undefined, locale: Locale): s
 }
 
 function renderInline(text: string) {
-  // Match **bold** or https:// URLs
   const tokens = text.split(/(\*\*[^*]+\*\*|https?:\/\/[^\s)]+)/g);
 
   return tokens.map((part, i) => {
@@ -119,7 +118,6 @@ function BlogContentRenderer({ content }: { content: string }) {
       return;
     }
 
-    // Image line: ![alt](url)
     const imgMatch = line.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
     if (imgMatch) {
       flushBullets(`img-${index}`);
@@ -148,23 +146,13 @@ function BlogContentRenderer({ content }: { content: string }) {
       return;
     }
 
-    // Headings (#, ##, ###)
     const headingMatch = line.match(/^(#{1,3})\s+(.+)$/);
     if (headingMatch) {
       flushBullets(`h-${index}`);
       const level = headingMatch[1].length;
       const headingText = headingMatch[2].trim();
 
-      if (level === 1) {
-        elements.push(
-          <h2
-            key={`h1-${index}`}
-            className="mt-6 text-2xl font-bold tracking-tight text-[#2B2118]"
-          >
-            {renderInline(headingText)}
-          </h2>
-        );
-      } else if (level === 2) {
+      if (level === 1 || level === 2) {
         elements.push(
           <h2
             key={`h2-${index}`}
@@ -186,7 +174,6 @@ function BlogContentRenderer({ content }: { content: string }) {
       return;
     }
 
-    // Bullet item (- ...)
     if (line.startsWith('- ')) {
       bulletBuffer.push(line.slice(2).trim());
       return;
@@ -208,9 +195,7 @@ function BlogContentRenderer({ content }: { content: string }) {
   return <div className="mt-6 space-y-2">{elements}</div>;
 }
 
- 
-
-export default function BlogDetailPage() {
+function BlogDetailContent() {
   const params = useParams<{ slug: string }>();
   const slug = params?.slug;
   const { locale } = useLanguage();
@@ -350,7 +335,6 @@ export default function BlogDetailPage() {
         <BlogContentRenderer content={content} />
       </article>
 
-      {/* Related Products by category */}
       <section className="mt-10 rounded-3xl border border-[#DFD5C3] bg-white p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xl font-bold text-[#2B2118]">{copy.relatedProductsTitle}</h2>
@@ -395,7 +379,6 @@ export default function BlogDetailPage() {
         )}
       </section>
 
-      {/* Related Retreats by location */}
       <section className="mt-8 rounded-3xl border border-[#DFD5C3] bg-white p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xl font-bold text-[#2B2118]">{copy.relatedRetreatsTitle}</h2>
@@ -440,5 +423,15 @@ export default function BlogDetailPage() {
         )}
       </section>
     </div>
+  );
+}
+
+export default function BlogDetailPage() {
+  return (
+    <Suspense
+      fallback={<div className="p-12 text-center text-sm text-[#635447]">Loading article...</div>}
+    >
+      <BlogDetailContent />
+    </Suspense>
   );
 }
