@@ -105,6 +105,7 @@ export function SiteHeader() {
     { href: '/classes', label: t.nav.classes },
     { href: '/products', label: t.nav.products },
     { href: '/retreats', label: t.nav.retreats },
+    { href: '/blog', label: t.nav.blog },
     { href: '/contact', label: t.nav.contact },
   ];
 
