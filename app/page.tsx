@@ -784,14 +784,15 @@ export default function HomePage() {
         <div className="mt-6 flex flex-wrap items-center gap-2">
           {PRODUCT_CATEGORIES.map((cat) => {
             const active = selectedProductCategory === cat;
-            const label =
-              cat === 'ALL'
-                ? locale === 'zh-TW'
-                  ? '全部裝備'
-                  : locale === 'es'
-                    ? 'Todo'
-                    : 'All Gear'
-                : cat;
+            const labelMap: Record<'ALL' | ProductCategory, string> = {
+              ALL: t.productsPage.categories.allCategories,
+              Mats: t.productsPage.categories.Mats,
+              Props: t.productsPage.categories.Props,
+              Apparel: t.productsPage.categories.Apparel,
+              Meditation: t.productsPage.categories.Meditation,
+            };
+
+            const label = labelMap[cat];
             return (
               <button
                 key={cat}

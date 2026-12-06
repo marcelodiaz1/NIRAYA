@@ -3,6 +3,220 @@ export const DAY_KEYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as con
 export type DayKey = (typeof DAY_KEYS)[number];
 export const translations = {
   en: {
+    termsPage: {
+      eyebrow: 'Platform Agreement & Disclaimers',
+      title: 'Terms & Conditions',
+      subtitle:
+        'Please read these Terms & Conditions carefully before using NIRAYA. By accessing or using our platform, you agree to be bound by these terms.',
+      effectiveLabel: 'Effective Date',
+      effectiveDate: 'December 5, 2026',
+      updatedLabel: 'Last Updated',
+      lastUpdated: 'December 5, 2026',
+      platformLabel: 'Platform',
+      tocTitle: 'On This Page',
+      relatedNote: 'See how we handle data or contact our team with legal inquiries.',
+      noticeTitle: 'Important Intermediary & Affiliate Notice',
+      noticeBody:
+        'NIRAYA operates strictly as an online discovery directory and promotional intermediary connecting practitioners with independent yoga teachers, studios, retreat hosts, and third-party product merchants. NIRAYA does not own, operate, supervise, or control any listed studios, classes, retreats, or products, and assumes zero liability for provider failures, cancellations, injuries, or third-party purchases.',
+      sections: {
+        role: {
+          heading: 'Nature of Platform & Intermediary Role',
+          intro:
+            'NIRAYA provides an online venue where visitors and practitioners can discover yoga instructors ("Yogis"), classes, retreats, editorial content, and curated yoga-related products.',
+          bullets: [
+            'Neutral Venue Only: NIRAYA is solely a technology and discovery intermediary. We are not a yoga studio, wellness clinic, travel agency, tour operator, event organizer, or retail seller.',
+            'No Agency or Employment Relationship: Independent teachers, studios, and retreat hosts listed on NIRAYA are third-party providers—not employees, partners, agents, or representatives of NIRAYA.',
+            'Direct Contracts With Providers: Any booking, class attendance, retreat registration, or service arrangement entered into after discovering a provider through NIRAYA is strictly between you and that independent provider.',
+          ],
+          closing:
+            'NIRAYA is not a party to any agreement between practitioners and providers and does not guarantee performance, attendance, availability, or outcomes.',
+        },
+        providers: {
+          heading: 'Third-Party Providers, Classes & Retreats',
+          intro:
+            'All listings, schedules, credentials, pricing, and descriptions for yogis, classes, and retreats are supplied by or attributed to independent third-party providers.',
+          bullets: [
+            'No Liability for Provider Failure: NIRAYA is not responsible or liable if any teacher, studio, or retreat organizer cancels, reschedules, delays, modifies, under-delivers, closes, or fails to fulfill any class, workshop, or retreat.',
+            'No Endorsement or Certification Guarantee: Displaying a profile or listing does not constitute an endorsement, background check, or warranty of a provider’s certifications, insurance, safety standards, or teaching quality.',
+            'Payments, Cancellations & Refunds: Where payments or bookings occur directly with a provider or via an external booking link, that provider’s own cancellation, rescheduling, and refund policies govern exclusively. NIRAYA does not issue refunds for third-party services.',
+            'Travel & Retreat Risks: Retreats frequently involve travel, accommodation, local transport, and outdoor environments managed solely by third-party hosts. You are responsible for verifying travel insurance, visas, and host terms before committing.',
+          ],
+        },
+        affiliates: {
+          heading: 'Affiliate Marketing & Third-Party Products',
+          intro:
+            'NIRAYA showcases yoga gear, props, apparel, books, retreats, and wellness products through affiliate links and referral partnerships.',
+          bullets: [
+            'Commission Disclosure: Some links to products, retreats, or external platforms on NIRAYA are affiliate links. If you click a link and make a purchase or booking on a merchant’s website, NIRAYA may earn an affiliate commission at no extra cost to you.',
+            'Not the Seller or Manufacturer: NIRAYA does not manufacture, warehouse, inspect, ship, or sell any third-party products. All purchases are completed on external merchant websites governed by their own terms and privacy policies.',
+            'Zero Product Liability: NIRAYA makes no warranties regarding product quality, safety, sizing, accuracy of merchant descriptions, availability, shipping times, customs duties, or warranty support. Any defects, delivery failures, chargebacks, or return requests must be resolved directly with the external merchant.',
+          ],
+          closing:
+            'Inclusion of an affiliate product or retreat on NIRAYA is for informational and promotional discovery only and does not guarantee suitability for your individual needs.',
+        },
+        health: {
+          heading: 'Physical Activity & Medical Disclaimer',
+          intro:
+            'Yoga, breathwork, and retreat activities involve physical exertion and carry inherent risks of bodily injury.',
+          bullets: [
+            'Not Medical Advice: Content on NIRAYA—including blog articles, class descriptions, and product recommendations—is for general informational purposes only and is not medical, therapeutic, or healthcare advice.',
+            'Consult a Physician: Always consult a qualified healthcare professional before beginning any exercise or yoga program, especially if you are pregnant, injured, or have pre-existing medical conditions.',
+            'Voluntary Assumption of Risk: You participate in any class, practice, or retreat discovered through NIRAYA entirely at your own risk and are responsible for practicing within your physical limits.',
+          ],
+        },
+        accounts: {
+          heading: 'User Accounts & Provider Listings',
+          intro:
+            'To access dashboard features or publish a teacher/studio profile, you must create an account and provide accurate, current information.',
+          bullets: [
+            'Account Security: You are responsible for safeguarding your login credentials and all activity occurring under your account.',
+            'Listing Accuracy: Providers who submit profiles, class schedules, retreats, or links warrant that all information is truthful, lawful, non-misleading, and that they hold all required permits, licenses, and rights to publish it.',
+            'Right to Moderate or Remove: NIRAYA reserves the right, at its sole discretion and without prior notice, to edit, suspend, reject, or remove any listing, account, or content that violates these Terms or poses legal or reputational risk.',
+          ],
+        },
+        ip: {
+          heading: 'Intellectual Property Rights',
+          intro:
+            'The NIRAYA name, logo, visual design, layout, software code, and original editorial content are owned by or licensed to NIRAYA and protected by applicable intellectual property laws.',
+          bullets: [
+            'Limited License: You are granted a limited, non-exclusive, non-transferable license to access and use NIRAYA for personal, non-commercial browsing or authorized provider listing management.',
+            'Provider & Brand Trademarks: Third-party studio names, teacher photos, product images, and merchant trademarks remain the property of their respective owners.',
+          ],
+        },
+        warranties: {
+          heading: 'Disclaimer of Warranties ("As Is")',
+          intro:
+            'To the fullest extent permitted by applicable law, NIRAYA is provided on an "AS IS" and "AS AVAILABLE" basis without warranties of any kind, whether express, implied, or statutory.',
+          bullets: [
+            'NIRAYA expressly disclaims all implied warranties of merchantability, fitness for a particular purpose, title, and non-infringement.',
+            'We do not warrant that the website will be uninterrupted, error-free, secure, or free of harmful components, or that third-party listings, prices, schedules, or affiliate links will always be accurate or up to date.',
+          ],
+        },
+        liability: {
+          heading: 'Limitation of Liability',
+          intro:
+            'To the maximum extent permitted by applicable law, in no event shall NIRAYA, its founder, owners, affiliates, directors, or contractors be liable for any indirect, incidental, consequential, special, exemplary, or punitive damages, or any loss of profits, revenue, data, goodwill, or personal well-being arising out of or related to your use of the platform.',
+          bullets: [
+            'No Liability for Third-Party Conduct or Failures: Without limiting the foregoing, NIRAYA shall have zero liability for any act, omission, negligence, breach, cancellation, misrepresentation, defective product, or failure to perform by any yoga teacher, studio, retreat organizer, affiliate merchant, or external website.',
+            'Liability Cap: To the extent any liability cannot be legally excluded, NIRAYA’s total aggregate liability for all claims arising out of or relating to the platform shall not exceed the total fees (if any) paid directly by you to NIRAYA during the three (3) months preceding the event giving rise to the claim, or USD $50, whichever is greater.',
+          ],
+          closing:
+            'Some jurisdictions do not allow the exclusion or limitation of certain damages; in such jurisdictions, NIRAYA’s liability is limited to the maximum extent permitted by law.',
+        },
+        indemnification: {
+          heading: 'Indemnification & Release',
+          intro:
+            'You agree to defend, indemnify, and hold harmless NIRAYA and its owners, affiliates, and personnel from and against any claims, liabilities, damages, losses, and expenses (including reasonable legal fees) arising out of or related to:',
+          bullets: [
+            'Your access to or misuse of NIRAYA, or your violation of these Terms & Conditions.',
+            'Any profile, class, retreat, link, or content you submit or publish on the platform (if you are a provider or partner).',
+            'Any dispute, injury, financial loss, or claim between you and a third-party yoga teacher, studio, retreat host, or affiliate product merchant. You hereby release NIRAYA from all claims and demands arising out of disputes with third-party providers or merchants.',
+          ],
+        },
+        governing: {
+          heading: 'Changes to Terms & Contact Information',
+          intro:
+            'NIRAYA may revise these Terms & Conditions at any time by posting an updated version on this page with a revised "Last Updated" date. Continued use of the platform after changes are posted constitutes acceptance of the revised Terms.',
+          closing:
+            'If any provision of these Terms is held unenforceable, the remaining provisions shall remain in full force and effect. For questions regarding these Terms & Conditions, please contact us through our Contact page.',
+        },
+      },
+    },
+    privacyPage: {
+      eyebrow: 'Legal & Data Protection',
+      title: 'Privacy Policy',
+      subtitle:
+        'How NIRAYA collects, uses, stores, shares, and protects personal information across our yoga directory, classes, retreats, products, and account services.',
+      effectiveLabel: 'Effective Date',
+      effectiveDate: 'December 5, 2026',
+      updatedLabel: 'Last Updated',
+      lastUpdated: 'December 5, 2026',
+      controllerLabel: 'Data Controller',
+      tocTitle: 'On This Page',
+      relatedNote: 'Review our platform rules or reach out directly regarding your data.',
+      summaryTitle: 'Plain-Language Summary',
+      summaryBody:
+        'NIRAYA collects only the information needed to operate your account, display public teacher or studio profiles you choose to publish, support bookings or inquiries, and remember preferences such as your language setting. We do not sell your personal data to data brokers.',
+      sections: {
+        collect: {
+          heading: 'Information We Collect',
+          intro:
+            'The categories of information we collect depend on how you interact with NIRAYA—whether browsing publicly, creating an account, listing a studio or class, purchasing or inquiring about products/retreats, or contacting support.',
+          bullets: [
+            'Account & Identity Data: Email address, display name, authentication credentials or third-party OAuth identifiers, and optional profile avatar URL.',
+            'Teacher, Yogi & Studio Listing Data: Bio details, specialties, class schedules, retreat listings, studio locations, and contact links you submit for public or partner display.',
+            'Transaction, Booking & Inquiry Records: Details needed to process or record class/retreat inquiries, orders, studio onboarding, and support messages.',
+            'Technical & Usage Data: IP address, browser and device type, operating system, referral URL, pages viewed, language selection (EN, 中文, ES), and diagnostic/error logs.',
+          ],
+        },
+        use: {
+          heading: 'How We Use Personal Information',
+          intro:
+            'We process personal information only where we have a lawful or legitimate basis to do so:',
+          bullets: [
+            'Provide and maintain core platform features, including authentication, dashboard access, and search/discovery for yogis, classes, retreats, and products.',
+            'Create, display, and manage public or verified teacher and studio profiles as directed by the account holder.',
+            'Communicate regarding inquiries, bookings, account security notices, policy updates, and customer support requests.',
+            'Maintain platform integrity, prevent fraud or abuse, debug technical issues, and improve usability across supported languages.',
+          ],
+        },
+        thirdParties: {
+          heading: 'Authentication, Infrastructure & Service Providers',
+          intro:
+            'NIRAYA relies on vetted infrastructure and service providers to host the platform, authenticate sessions, and store application data. These providers process data under contractual confidentiality and security obligations.',
+          bullets: [
+            'Authentication & Database Hosting: Account sessions and profile records (including linked teacher profile fields) are managed through our backend authentication and database infrastructure.',
+            'Publicly Shared Content: Information you choose to publish on public yogi, class, retreat, or studio pages is visible to visitors of the platform.',
+            'Legal & Safety Disclosures: We may disclose information if required by applicable law, court order, or valid legal process, or when necessary to protect rights, safety, and security.',
+          ],
+        },
+        cookies: {
+          heading: 'Cookies, Local Storage & Language Preferences',
+          intro:
+            'We use browser storage mechanisms—such as cookies and local storage—that are strictly necessary for core functionality and user preferences.',
+          bullets: [
+            'Session & Security Storage: Used to maintain authenticated sessions, prevent unauthorized access, and keep your account state reliable.',
+            'Language & UI Preferences: Used to remember your chosen interface language and navigation state across visits.',
+            'Browser Controls: You can clear or block cookies and local storage in your browser settings, though disabling essential storage may affect sign-in and account features.',
+          ],
+        },
+        security: {
+          heading: 'Data Retention & Security Safeguards',
+          intro:
+            'We retain personal information only for as long as necessary to fulfill the purposes described in this policy, comply with legal, tax, or accounting obligations, resolve disputes, and enforce agreements.',
+          bullets: [
+            'Administrative, technical, and organizational safeguards—such as TLS encryption in transit and role/access controls—are used to protect personal information against unauthorized access, alteration, or loss.',
+            'No internet transmission or electronic storage method is 100% immune to risk; please use a strong password and notify us promptly if you suspect unauthorized account access.',
+          ],
+        },
+        transfers: {
+          heading: 'International Data Transfers',
+          intro:
+            'Because NIRAYA serves users and practitioners across different regions and uses cloud infrastructure that may operate outside your home jurisdiction, your information may be transferred to and processed in countries with different data protection laws.',
+          bullets: [
+            'Where required by applicable law, we take reasonable steps to ensure appropriate safeguards apply to cross-border transfers.',
+          ],
+        },
+        rights: {
+          heading: 'Your Privacy Rights & Choices',
+          intro:
+            'Depending on your location and applicable laws, you may have specific rights regarding your personal information:',
+          bullets: [
+            'Access & Portability: Request confirmation of whether we process your personal data and obtain a copy of eligible account data.',
+            'Correction & Deletion: Update inaccurate profile information or request deletion of your account and associated personal data, subject to legal retention requirements.',
+            'Objection, Restriction & Consent Withdrawal: Object to or restrict certain processing activities, or withdraw consent where processing relies on consent, without affecting prior lawful processing.',
+            'Non-Discrimination: We will not discriminate against you for exercising your privacy rights.',
+          ],
+        },
+        contact: {
+          heading: 'Policy Updates & How to Contact Us',
+          intro:
+            'We may update this Privacy Policy from time to time to reflect changes in our services, technical operations, or legal requirements. When material changes occur, we will update the "Last Updated" date and provide notice where appropriate.',
+          closing:
+            'If you have questions about this Privacy Policy or wish to exercise your privacy rights, please reach out via our Contact page with details of your request so we can verify and assist you.',
+        },
+      },
+    },
     blogPage: {
       badge: 'Editorial & Practice',
       heading: 'Yoga & Mindful Living Blog',
@@ -51,6 +265,7 @@ export const translations = {
       searchPlaceholder: 'Search gear or brand...',
       allCategories: 'All Gear',
       categories: {
+        allCategories: 'All Gear',
         Mats: 'Mats',
         Props: 'Props',
         Apparel: 'Apparel',
@@ -251,6 +466,10 @@ export const translations = {
       privacy: 'Privacy Policy',
       terms: 'Terms of Service',
       rights: 'All rights reserved.',
+      studioCtaTitle: 'Share your practice with the NIRAYA community',
+      studioCtaSub: 'List your studio, host retreats, and connect with mindful practitioners.',
+      legal:'Legal & Trust',
+      language: 'Language'
     },
     yogiProfile: {
       loading: 'Loading yogi profile & classes...',
@@ -389,6 +608,27 @@ export const translations = {
       errInvalidCredentials: 'Invalid email or password.',
     },
     yogiDashboard: {
+      locationSectionTitle: "Class Location",
+      selectLocation: "Choose a saved location",
+      selectLocationPlaceholder: "Select a location...",
+      newLocation: "Add a new location",
+      locationNameLabel: "Location name",
+      locationNamePlaceholder: "e.g. Yoga Studio, Central Park, Beach",
+      locationAddressLabel: "Full address",
+      locationAddressPlaceholder: "Street address, building, number...",
+      locationCityPlaceholder: "City",
+      locationDistrictPlaceholder: "District (optional)",
+      locationCountryPlaceholder: "Country",
+      locationHelp: "Save locations to reuse them in future classes.",
+      saveLocationBtn: "Save location",
+      updateLocationBtn: "Update location",
+      locationSaved: "Location saved successfully.",
+      locationRequired: "Please provide a location name, address and city.",
+      classImageLabel: "Class cover image",
+      classImageHelp: "JPG, PNG or WebP. Maximum file size: 5 MB.",
+      existingImage: "An image is already saved for this class.",
+      imageInvalid: "Please select a valid JPG, PNG or WebP image.",
+      imageTooLarge: "Image must be smaller than 5 MB.",
       loading: 'Loading Yogi Dashboard...',
       badge: 'Yogi Admin Console',
       welcomePrefix: 'Welcome,',
@@ -446,7 +686,15 @@ export const translations = {
       leftOfLabel: 'left /',
       maxLabel: 'max',
       editBtn: 'Edit',
-      
+      weekdayLabels: {
+        Monday: 'Monday',
+        Tuesday: 'Tuesday',
+        Wednesday: 'Wednesday',
+        Thursday: 'Thursday',
+        Friday: 'Friday',
+        Saturday: 'Saturday',
+        Sunday: 'Sunday',
+      },
       styleLabels: {
         Vinyasa: 'Vinyasa',
         Hatha: 'Hatha',
@@ -535,6 +783,221 @@ export const translations = {
     },
   },
   'zh-TW': {
+    
+    termsPage: {
+      eyebrow: '平台協議與免責聲明',
+      title: '服務條款',
+      subtitle:
+        '在使用 NIRAYA 前請詳閱本服務條款。當您存取或使用本平台，即表示您同意受本條款拘束。',
+      effectiveLabel: '生效日期',
+      effectiveDate: '2026 年 12 月 5 日',
+      updatedLabel: '最後更新',
+      lastUpdated: '2026 年 12 月 5 日',
+      platformLabel: '平台名稱',
+      tocTitle: '本頁目錄',
+      relatedNote: '了解我們的隱私權規範，或就法律疑問與我們聯繫。',
+      noticeTitle: '重要中介平台與聯盟行銷聲明',
+      noticeBody:
+        'NIRAYA 僅作為線上探索名錄與推廣中介平台，協助練習者連結獨立瑜伽師資、教室、靜修主辦方及第三方商品商家。NIRAYA 並不擁有、經營、監督或控制任何刊登之教室、課程、靜修活動或商品，對於供應商違約、取消、人身傷害或第三方交易糾紛不承擔任何法律責任。',
+      sections: {
+        role: {
+          heading: '平台性質與中介角色',
+          intro:
+            'NIRAYA 提供線上資訊平台，讓訪客與練習者探索瑜伽師資（「Yogis」）、課程、靜修活動、專欄內容及精選瑜伽相關商品。',
+          bullets: [
+            '僅為中立資訊平台：NIRAYA 僅提供技術與資訊媒合服務，並非瑜伽教室、醫療機構、旅行社、活動主辦單位或零售賣家。',
+            '無僱傭或代理關係：刊登於 NIRAYA 的獨立師資、教室與靜修主辦方均為獨立第三方供應商，並非 NIRAYA 的員工、合夥人、代理人或代表。',
+            '直接與供應商締約：您透過 NIRAYA 認識供應商後所進行的任何預約、上課、靜修報名或服務約定，均僅存在於您與該獨立供應商之間。',
+          ],
+          closing:
+            'NIRAYA 並非練習者與供應商之間任何契約的當事人，亦不保證服務履行、出席狀況、名額或體驗結果。',
+        },
+        providers: {
+          heading: '第三方供應商、課程與靜修活動',
+          intro:
+            '所有關於師資、課程與靜修活動的刊登內容、課表、資歷、價格與說明，均由獨立第三方供應商提供或歸屬於該供應商。',
+          bullets: [
+            '供應商履約失敗免責：若任何師資、教室或靜修主辦方取消、改期、延誤、變更內容、服務不符預期、歇業或未能履行課程／工作坊／靜修活動，NIRAYA 概不負責。',
+            '非背書或資格保證：展示任何個人檔案或刊登資訊，並不構成 NIRAYA 對該供應商證照、保險、安全標準或教學品質的背書、背景審查或保證。',
+            '付款、取消與退款：若您直接向供應商付款或透過外部連結預約，該供應商自身的取消、改期與退款政策將作為唯一依據；NIRAYA 不針對第三方服務辦理退款。',
+            '旅遊與靜修風險：靜修活動常涉及交通、住宿、當地接駁與戶外環境，均由第三方主辦方全權管理。報名前請自行確認旅遊保險、簽證與主辦方條款。',
+          ],
+        },
+        affiliates: {
+          heading: '聯盟行銷與第三方商品聲明',
+          intro:
+            'NIRAYA 透過聯盟行銷連結與推薦合作夥伴展示瑜伽輔具、瑜伽墊、服飾、書籍、靜修與身心健康商品。',
+          bullets: [
+            '佣金揭露：NIRAYA 上的部分商品、靜修或外部平台連結為聯盟行銷連結。當您點擊連結並於商家網站完成購買或預訂時，NIRAYA 可能會獲得推廣佣金，且不會增加您的任何額外費用。',
+            '非賣家或製造商：NIRAYA 不製造、倉儲、檢驗、配送或銷售任何第三方商品。所有購買均於外部商家網站完成，並受該商家之服務條款與隱私權政策規範。',
+            '商品零責任聲明：NIRAYA 不對商品品質、安全性、尺寸、商家描述準確性、庫存、運送時效、關稅或售後保固作任何保證。任何瑕疵、未到貨、刷卡爭議或退換貨需求，均須直接與外部商家處理。',
+          ],
+          closing:
+            'NIRAYA 收錄聯盟商品或靜修資訊僅供參考與探索，並不保證符合您的個人需求。',
+        },
+        health: {
+          heading: '體能活動與醫療免責聲明',
+          intro:
+            '瑜伽、呼吸法與靜修活動涉及體能伸展與運動，本身具有一定程度的身體受傷風險。',
+          bullets: [
+            '非醫療建議：NIRAYA 上的所有內容（包含部落格文章、課程說明與商品推薦）僅供一般資訊參考，不構成醫療、治療或健康照護建議。',
+            '請先諮詢醫師：在開始任何運動或瑜伽課程前（特別是懷孕、受傷或既有健康狀況者），請務必諮詢合格醫療專業人員。',
+            '自願承擔風險：您參與透過 NIRAYA 探索之任何課程、練習或靜修活動均須自行承擔全部風險，並有責任在自身體能極限內安全練習。',
+          ],
+        },
+        accounts: {
+          heading: '使用者帳號與供應商刊登規範',
+          intro:
+            '若要使用後台功能或發布師資／教室檔案，您必須建立帳號並提供真實、最新且正確的資訊。',
+          bullets: [
+            '帳號安全：您須妥善保管登入憑證，並對帳號下發生的所有活動負責。',
+            '刊登真實性：提交個人檔案、課表、靜修資訊或連結的供應商保證所有內容真實、合法、無誤導性，且已取得發布所需之執照、許可與權利。',
+            '審核與下架權利：NIRAYA 保留自行決定且無須事先通知，編輯、暫停、拒絕或移除任何違反本條款或具法律／聲譽風險之刊登內容或帳號的權利。',
+          ],
+        },
+        ip: {
+          heading: '智慧財產權',
+          intro:
+            'NIRAYA 名稱、標誌、視覺設計、版面配置、程式碼及原創編輯內容均由 NIRAYA 擁有或取得授權，受相關智慧財產權法保護。',
+          bullets: [
+            '有限授權：您僅獲得有限、非專屬、不可轉讓之授權，以供個人非商業瀏覽或經授權之供應商資料管理使用。',
+            '第三方商標：第三方教室名稱、師資照片、商品圖片與商家商標均歸其各自權利人所有。',
+          ],
+        },
+        warranties: {
+          heading: '免責聲明（「依現況」提供）',
+          intro:
+            '在適用法律允許的最大範圍內，NIRAYA 係依「現況」及「現有」基礎提供，不附帶任何明示、默示或法定之保證。',
+          bullets: [
+            'NIRAYA 明確排除所有關於適銷性、特定用途適用性、所有權及未侵權之默示保證。',
+            '我們不保證網站不會中斷、無錯誤、絕對安全，亦不保證第三方刊登資訊、價格、課表或聯盟連結隨時完全準確或即時更新。',
+          ],
+        },
+        liability: {
+          heading: '責任限制',
+          intro:
+            '在適用法律允許的最大範圍內，NIRAYA 及其創辦人、所有者、關係企業、董事或承包商，對於因使用或無法使用本平台所生之任何間接、附帶、衍生、特別、懲罰性損害，或利潤、營收、資料、商譽或個人健康之損失，概不承擔任何責任。',
+          bullets: [
+            '第三方行為與履約失敗免責：在不限制前述規定的前提下，對於任何瑜伽師資、教室、靜修主辦方、聯盟商家或外部網站的行為、疏失、過失、違約、取消、不實陳述、瑕疵商品或履約失敗，NIRAYA 均不負任何賠償責任。',
+            '賠償上限：若依強行法規無法完全排除責任時，NIRAYA 對所有與本平台相關之請求所負之累計賠償責任上限，不得超過您在引發請求事件前三（3）個月內直接支付予 NIRAYA 之費用總額（若有），或美元 50 元（以較高者為準）。',
+          ],
+          closing:
+            '部分司法管轄區不允許排除或限制特定損害賠償；於該等地區，NIRAYA 之責任僅在法律允許的最大範圍內受限。',
+        },
+        indemnification: {
+          heading: '賠償與免責免訴',
+          intro:
+            '您同意就因下列事由所生或相關之一切索賠、責任、損害、損失及費用（包含合理律師費），為 NIRAYA 及其所有者、關係企業與人員辯護、賠償並使其免受損害：',
+          bullets: [
+            '您對 NIRAYA 的存取、不當使用，或違反本服務條款之行為。',
+            '您（身為供應商或合作夥伴）於本平台提交或發布的任何個人檔案、課程、靜修資訊、連結或內容。',
+            '您與第三方瑜伽師資、教室、靜修主辦方或聯盟商品商家之間的任何糾紛、傷害、財務損失或索賠。您茲此免除 NIRAYA 因與第三方供應商或商家發生爭議所產生的一切請求與追訴。',
+          ],
+        },
+        governing: {
+          heading: '條款修訂與聯絡資訊',
+          intro:
+            'NIRAYA 得隨時於本頁面發布更新版本並修訂「最後更新」日期以修改本服務條款。條款更新後您繼續使用本平台，即視為接受修訂後之條款。',
+          closing:
+            '若本條款任何規定被認定無效或不可執行，其餘規定仍具完全效力。如對本服務條款有任何疑問，請透過「聯絡我們」頁面與我們聯繫。',
+        },
+      },
+    },
+    privacyPage: {
+      eyebrow: '法律與資料保護',
+      title: '隱私權政策',
+      subtitle:
+        '說明 NIRAYA 在瑜伽名錄、課程、靜修活動、商品與帳號服務中，如何蒐集、使用、儲存、分享與保護您的個人資料。',
+      effectiveLabel: '生效日期',
+      effectiveDate: '2026 年 12 月 5 日',
+      updatedLabel: '最後更新',
+      lastUpdated: '2026 年 12 月 5 日',
+      controllerLabel: '資料控制者',
+      tocTitle: '本頁目錄',
+      relatedNote: '查看平台規範，或就您的個人資料與我們聯繫。',
+      summaryTitle: '重點摘要',
+      summaryBody:
+        'NIRAYA 僅在營運您的帳號、呈現您同意公開的師資或教室資訊、處理預約或洽詢，以及記住語言等偏好設定時蒐集必要資料。我們不會將您的個人資料出售予資料仲介商。',
+      sections: {
+        collect: {
+          heading: '我們蒐集的資料類型',
+          intro:
+            '我們蒐集的資料類別取決於您與 NIRAYA 的互動方式，例如瀏覽公開頁面、建立帳號、刊登教室或課程、洽詢或訂購商品／靜修，或聯繫客服。',
+          bullets: [
+            '帳號與身分資料：電子郵件信箱、顯示名稱、登入憑證或第三方 OAuth 識別碼，以及選填的頭像網址。',
+            '師資、瑜伽練習者與教室刊登資料：您提交供公開或合作展示的簡介、專長、課表、靜修資訊、教室地點與聯絡連結。',
+            '交易、預約與洽詢紀錄：處理或記錄課程／靜修洽詢、訂單、教室進駐與客服訊息所需的資訊。',
+            '技術與使用紀錄：IP 位址、瀏覽器與裝置類型、作業系統、來源網址、瀏覽頁面、語言偏好（EN、中文、ES）及錯誤診斷紀錄。',
+          ],
+        },
+        use: {
+          heading: '我們如何使用個人資料',
+          intro:
+            '我們僅在具備合法依據或正當利益的情況下處理您的個人資料：',
+          bullets: [
+            '提供並維運核心平台功能，包含身分驗證、後台存取，以及師資、課程、靜修與商品的搜尋與探索。',
+            '依帳號持有者指示建立、顯示與管理公開或已驗證的師資與教室檔案。',
+            '就洽詢、預約、帳號安全通知、政策更新與客服需求與您聯繫。',
+            '維護平台安全性、防範詐欺或濫用行為、排除技術問題，並提升多語系使用體驗。',
+          ],
+        },
+        thirdParties: {
+          heading: '身分驗證、基礎設施與服務供應商',
+          intro:
+            'NIRAYA 採用經審核的雲端基礎設施與服務供應商來託管平台、驗證登入狀態與儲存應用程式資料，並要求其遵守保密與資安義務。',
+          bullets: [
+            '身分驗證與資料庫託管：帳號工作階段與個人檔案紀錄（包含關聯的師資欄位）由我們的後端驗證與資料庫架構管理。',
+            '公開分享內容：您選擇於公開的師資、課程、靜修或教室頁面發布的資訊，將對造訪平台的使用者公開。',
+            '法令遵循與安全揭露：若適用法律、法院命令或合法司法程序要求，或為保護權利、安全與系統防護所必要時，我們可能依法揭露相關資訊。',
+          ],
+        },
+        cookies: {
+          heading: 'Cookie、本機儲存與語言偏好',
+          intro:
+            '我們使用維持核心功能與使用者偏好所必需的瀏覽器儲存機制，例如 Cookie 與 Local Storage。',
+          bullets: [
+            '工作階段與安全儲存：用於維持登入狀態、防範未經授權存取，並確保帳號運作穩定。',
+            '語言與介面偏好：用於在多次造訪之間記住您選擇的介面語言與導覽狀態。',
+            '瀏覽器控制選項：您可於瀏覽器設定中清除或封鎖 Cookie 與本機儲存，但停用必要儲存可能影響登入與帳號功能。',
+          ],
+        },
+        security: {
+          heading: '資料保存期限與安全防護',
+          intro:
+            '我們僅於達成隱私權政策所述目的、遵循法律／稅務／會計規範、解決爭議或履行合約所需的期間內保存個人資料。',
+          bullets: [
+            '我們採取傳輸層加密（TLS）、存取權限控管等行政、技術與組織措施，防範個人資料遭未經授權存取、竄改或遺失。',
+            '任何網際網路傳輸或電子儲存方式皆無法保證百分之百零風險；請使用高強度密碼，若懷疑帳號遭未經授權使用請立即通知我們。',
+          ],
+        },
+        transfers: {
+          heading: '跨境資料傳輸',
+          intro:
+            '由於 NIRAYA 服務不同地區的使用者與師資，且所使用的雲端基礎設施可能位於您所屬司法管轄區之外，您的資料可能會移轉至資料保護法規不同的國家或地區進行處理。',
+          bullets: [
+            '於適用法律要求時，我們將採取合理措施確保跨境傳輸受到適當的保護機制規範。',
+          ],
+        },
+        rights: {
+          heading: '您的隱私權與選擇',
+          intro:
+            '依您所在地區及適用法規，您可能對您的個人資料享有以下權利：',
+          bullets: [
+            '查詢與可攜權：請求確認我們是否處理您的個人資料，並取得符合條件之帳號資料副本。',
+            '更正與刪除權：更新不正確的個人資料，或於符合法定保存例外的前提下請求刪除帳號與相關個人資料。',
+            '反對、限制與撤回同意：在法令允許範圍內反對或限制特定處理行為，或撤回基於同意所為的處理（不影響撤回前已合法進行的處理）。',
+            '無差別待遇：我們不會因您行使隱私權而對您施加歧視或不利益待遇。',
+          ],
+        },
+        contact: {
+          heading: '政策修訂與聯絡方式',
+          intro:
+            '我們可能隨服務調整、技術變更或法規要求適時修訂本隱私權政策；有重大變更時，將更新「最後更新」日期並於適當處提供通知。',
+          closing:
+            '若您對本隱私權政策有任何疑問或欲行使隱私權，請透過「聯絡我們」頁面提交您的需求說明，以便我們進行身分確認並協助處理。',
+        },
+      },
+    },
     blogPage: {
       badge: '專欄與修習',
       heading: '瑜伽與正念生活誌',
@@ -583,6 +1046,7 @@ export const translations = {
       searchPlaceholder: '搜尋裝備或品牌...',
       allCategories: '全部類別',
       categories: {
+       allCategories: '全部類別',
         Mats: '瑜伽墊',
         Props: '練習輔具',
         Apparel: '瑜伽服飾',
@@ -692,6 +1156,10 @@ export const translations = {
       privacy: '隱私權政策',
       terms: '服務條款',
       rights: '版權所有。',
+      studioCtaTitle: '與 NIRAYA 社群分享您的修習',
+      studioCtaSub: '登錄您的工作室、舉辦靜修活動，並與正念修習者交流。',
+      legal:'法律與信任',
+      language: '語言'
     },
     yogiProfile: {
       loading: '載入導師檔案與課程中...',
@@ -916,6 +1384,27 @@ export const translations = {
     },
     
     yogiDashboard: {
+      locationSectionTitle: "課程地點",
+      selectLocation: "選擇已儲存的地點",
+      selectLocationPlaceholder: "請選擇地點...",
+      newLocation: "新增地點",
+      locationNameLabel: "地點名稱",
+      locationNamePlaceholder: "例如：瑜伽教室、中央公園、海灘",
+      locationAddressLabel: "完整地址",
+      locationAddressPlaceholder: "街道、門牌號碼、建築物...",
+      locationCityPlaceholder: "城市",
+      locationDistrictPlaceholder: "行政區（選填）",
+      locationCountryPlaceholder: "國家",
+      locationHelp: "儲存地點後，即可在未來的課程中重複使用。",
+      saveLocationBtn: "儲存地點",
+      updateLocationBtn: "更新地點",
+      locationSaved: "地點已成功儲存。",
+      locationRequired: "請填寫地點名稱、地址及城市。",
+      classImageLabel: "課程封面圖片",
+      classImageHelp: "支援 JPG、PNG 或 WebP，檔案上限為 5 MB。",
+      existingImage: "此課程已有已儲存的圖片。",
+      imageInvalid: "請選擇有效的 JPG、PNG 或 WebP 圖片。",
+      imageTooLarge: "圖片大小必須小於 5 MB。",
       loading: '載入導師後台中...',
       badge: '導師管理後台',
       welcomePrefix: '歡迎回來，',
@@ -973,6 +1462,15 @@ export const translations = {
       maxLabel: '上限',
       editBtn: '編輯',
       
+      weekdayLabels: {
+        Monday: '星期一',
+        Tuesday: '星期二',
+        Wednesday: '星期三',
+        Thursday: '星期四',
+        Friday: '星期五',
+        Saturday: '星期六',
+        Sunday: '星期日',
+      },
       styleLabels: {
         Vinyasa: '流暢瑜伽',
         Hatha: '哈達瑜伽',
@@ -1060,6 +1558,220 @@ export const translations = {
     },
   },
   es: {
+    termsPage: {
+      eyebrow: 'Acuerdo de Plataforma y Exenciones',
+      title: 'Términos y Condiciones',
+      subtitle:
+        'Lee detenidamente estos Términos y Condiciones antes de utilizar NIRAYA. Al acceder o usar nuestra plataforma, aceptas quedar obligado por estos términos.',
+      effectiveLabel: 'Fecha de Entrada en Vigor',
+      effectiveDate: '5 de diciembre de 2026',
+      updatedLabel: 'Última Actualización',
+      lastUpdated: '5 de diciembre de 2026',
+      platformLabel: 'Plataforma',
+      tocTitle: 'En Esta Página',
+      relatedNote: 'Consulta nuestra política de datos o contáctanos ante consultas legales.',
+      noticeTitle: 'Aviso Importante de Intermediación y Marketing de Afiliados',
+      noticeBody:
+        'NIRAYA opera estrictamente como un directorio digital de descubrimiento e intermediario promocional que conecta a practicantes con instructores independientes de yoga, estudios, organizadores de retiros y comercios externos. NIRAYA no posee, opera, supervisa ni controla ningún estudio, clase, retiro o producto publicado, y no asume responsabilidad alguna por incumplimientos de proveedores, cancelaciones, lesiones o compras a terceros.',
+      sections: {
+        role: {
+          heading: 'Naturaleza de la Plataforma y Rol de Intermediario',
+          intro:
+            'NIRAYA ofrece un espacio en línea donde visitantes y practicantes pueden descubrir instructores de yoga ("Yogis"), clases, retiros, artículos editoriales y productos seleccionados relacionados con el yoga.',
+          bullets: [
+            'Solo Espacio Neutral: NIRAYA es únicamente un intermediario tecnológico y de descubrimiento. No somos un estudio de yoga, clínica de salud, agencia de viajes, operador turístico, organizador de eventos ni vendedor minorista.',
+            'Sin Relación Laboral ni de Agencia: Los instructores, estudios y organizadores de retiros publicados en NIRAYA son proveedores independientes, no empleados, socios, agentes ni representantes de NIRAYA.',
+            'Contratos Directos con Proveedores: Toda reserva, asistencia a clases, inscripción a retiros o acuerdo de servicio celebrado tras descubrir un proveedor en NIRAYA se realiza exclusivamente entre tú y dicho proveedor independiente.',
+          ],
+          closing:
+            'NIRAYA no es parte de ningún acuerdo entre practicantes y proveedores y no garantiza cumplimiento, asistencia, disponibilidad ni resultados.',
+        },
+        providers: {
+          heading: 'Proveedores Externos, Clases y Retiros',
+          intro:
+            'Todas las publicaciones, horarios, credenciales, precios y descripciones de yogis, clases y retiros son proporcionados por o atribuidos a proveedores externos independientes.',
+          bullets: [
+            'Sin Responsabilidad por Fallos del Proveedor: NIRAYA no es responsable si un instructor, estudio u organizador de retiros cancela, reprograma, retrasa, modifica, incumple parcial o totalmente, cierra o deja de prestar una clase, taller o retiro.',
+            'Sin Aval ni Garantía de Certificación: La publicación de un perfil o anuncio no constituye respaldo, verificación de antecedentes ni garantía sobre certificaciones, seguros, estándares de seguridad o calidad de enseñanza del proveedor.',
+            'Pagos, Cancelaciones y Reembolsos: Cuando los pagos o reservas se realicen directamente con un proveedor o mediante un enlace externo, regirán exclusivamente las políticas de cancelación, reprogramación y reembolso de dicho proveedor. NIRAYA no emite reembolsos por servicios de terceros.',
+            'Riesgos de Viaje y Retiros: Los retiros suelen implicar viajes, alojamiento, transporte local y actividades al aire libre gestionados únicamente por anfitriones externos. Es tu responsabilidad verificar seguros de viaje, visados y condiciones del organizador antes de comprometerte.',
+          ],
+        },
+        affiliates: {
+          heading: 'Marketing de Afiliados y Productos de Terceros',
+          intro:
+            'NIRAYA exhibe equipamiento de yoga, accesorios, indumentaria, libros, retiros y productos de bienestar mediante enlaces de afiliados y acuerdos de referencia.',
+          bullets: [
+            'Divulgación de Comisiones: Algunos enlaces hacia productos, retiros o plataformas externas en NIRAYA son enlaces de afiliados. Si haces clic en un enlace y realizas una compra o reserva en el sitio del comercio, NIRAYA puede recibir una comisión de afiliado sin costo adicional para ti.',
+            'No Somos Vendedores ni Fabricantes: NIRAYA no fabrica, almacena, inspecciona, envía ni vende productos de terceros. Todas las compras se completan en sitios web de comercios externos sujetos a sus propios términos y políticas de privacidad.',
+            'Cero Responsabilidad sobre Productos: NIRAYA no otorga garantías sobre la calidad, seguridad, tallas, exactitud de descripciones del comercio, disponibilidad, tiempos de envío, aranceles aduaneros ni soporte de garantía. Todo defecto, falla de entrega, contracargo o solicitud de devolución debe resolverse directamente con el comercio externo.',
+          ],
+          closing:
+            'La inclusión de un producto o retiro afiliado en NIRAYA tiene fines únicamente informativos y de descubrimiento promocional, y no garantiza idoneidad para tus necesidades particulares.',
+        },
+        health: {
+          heading: 'Exención de Responsabilidad Física y Médica',
+          intro:
+            'El yoga, los ejercicios de respiración y los retiros implican esfuerzo físico y conllevan riesgos inherentes de lesión corporal.',
+          bullets: [
+            'No Constituye Consejo Médico: El contenido en NIRAYA —incluidos artículos del blog, descripciones de clases y recomendaciones de productos— tiene fines exclusivamente informativos y no constituye asesoramiento médico, terapéutico ni sanitario.',
+            'Consulta a un Profesional de la Salud: Consulta siempre a un médico calificado antes de iniciar cualquier programa de ejercicio o yoga, especialmente si estás embarazada, lesionado o tienes afecciones médicas preexistentes.',
+            'Asunción Voluntaria del Riesgo: Participas en cualquier clase, práctica o retiro descubierto a través de NIRAYA bajo tu propio y exclusivo riesgo, siendo responsable de practicar dentro de tus límites físicos.',
+          ],
+        },
+        accounts: {
+          heading: 'Cuentas de Usuario y Publicaciones de Proveedores',
+          intro:
+            'Para acceder a funciones del panel o publicar un perfil de docente/estudio, debes crear una cuenta y proporcionar información veraz y actualizada.',
+          bullets: [
+            'Seguridad de la Cuenta: Eres responsable de resguardar tus credenciales de acceso y de toda actividad realizada bajo tu cuenta.',
+            'Exactitud de las Publicaciones: Los proveedores que envíen perfiles, horarios de clases, retiros o enlaces garantizan que toda la información es verídica, lícita, no engañosa y que cuentan con todos los permisos, licencias y derechos necesarios para publicarla.',
+            'Derecho de Moderación o Retiro: NIRAYA se reserva el derecho, a su entera discreción y sin previo aviso, de editar, suspender, rechazar o eliminar cualquier publicación, cuenta o contenido que infrinja estos Términos o represente un riesgo legal o reputacional.',
+          ],
+        },
+        ip: {
+          heading: 'Propiedad Intelectual',
+          intro:
+            'El nombre NIRAYA, logotipo, diseño visual, estructura, código de software y contenido editorial original son propiedad de NIRAYA o cuentan con licencia a su favor y están protegidos por las leyes de propiedad intelectual aplicables.',
+          bullets: [
+            'Licencia Limitada: Se te otorga una licencia limitada, no exclusiva e intransferible para acceder y utilizar NIRAYA con fines de navegación personal y no comercial o gestión autorizada de perfiles.',
+            'Marcas de Terceros: Los nombres de estudios externos, fotografías de docentes, imágenes de productos y marcas comerciales pertenecen a sus respectivos propietarios.',
+          ],
+        },
+        warranties: {
+          heading: 'Exclusión de Garantías ("Tal Cual")',
+          intro:
+            'En la máxima medida permitida por la ley aplicable, NIRAYA se ofrece "TAL CUAL" y "SEGÚN DISPONIBILIDAD", sin garantías de ningún tipo, ya sean expresas, implícitas o legales.',
+          bullets: [
+            'NIRAYA rechaza expresamente toda garantía implícita de comerciabilidad, idoneidad para un fin particular, titularidad y no infracción.',
+            'No garantizamos que el sitio web funcione sin interrupciones, libre de errores o componentes dañinos, ni que las publicaciones, precios, horarios o enlaces de afiliados de terceros sean siempre exactos o estén actualizados.',
+          ],
+        },
+        liability: {
+          heading: 'Limitación de Responsabilidad',
+          intro:
+            'En la máxima medida permitida por la ley aplicable, en ningún caso NIRAYA, su fundador, propietarios, afiliados, directores o contratistas serán responsables por daños indirectos, incidentales, consecuentes, especiales, ejemplares o punitivos, ni por pérdida de beneficios, ingresos, datos, fondo de comercio o bienestar personal derivados del uso de la plataforma.',
+          bullets: [
+            'Sin Responsabilidad por Conducta o Fallos de Terceros: Sin limitar lo anterior, NIRAYA tendrá cero responsabilidad por cualquier acto, omisión, negligencia, incumplimiento, cancelación, tergiversación, producto defectuoso o falta de prestación por parte de cualquier instructor de yoga, estudio, organizador de retiros, comercio afiliado o sitio web externo.',
+            'Tope de Responsabilidad: En la medida en que alguna responsabilidad no pueda excluirse legalmente, la responsabilidad total agregada de NIRAYA por todas las reclamaciones relacionadas con la plataforma no excederá el total de tarifas (si las hubiera) pagadas directamente por ti a NIRAYA durante los tres (3) meses anteriores al hecho que originó la reclamación, o USD $50, lo que sea mayor.',
+          ],
+          closing:
+            'Algunas jurisdicciones no permiten la exclusión o limitación de ciertos daños; en dichas jurisdicciones, la responsabilidad de NIRAYA se limitará al máximo permitido por la ley.',
+        },
+        indemnification: {
+          heading: 'Indemnización y Liberación',
+          intro:
+            'Aceptas defender, indemnizar y mantener indemne a NIRAYA, sus propietarios, afiliados y personal frente a cualquier reclamación, responsabilidad, daño, pérdida y gasto (incluidos honorarios legales razonables) que surjan de o se relacionen con:',
+          bullets: [
+            'Tu acceso o uso indebido de NIRAYA, o tu incumplimiento de estos Términos y Condiciones.',
+            'Cualquier perfil, clase, retiro, enlace o contenido que envíes o publiques en la plataforma (si eres proveedor o socio).',
+            'Cualquier disputa, lesión, pérdida económica o reclamación entre tú y un instructor de yoga, estudio, anfitrión de retiros o comercio afiliado externo. Por la presente liberas a NIRAYA de toda reclamación y demanda derivada de disputas con proveedores o comercios externos.',
+          ],
+        },
+        governing: {
+          heading: 'Modificaciones a los Términos y Contacto',
+          intro:
+            'NIRAYA puede modificar estos Términos y Condiciones en cualquier momento publicando una versión actualizada en esta página con una nueva fecha de "Última Actualización". El uso continuado de la plataforma tras la publicación de los cambios implica la aceptación de los Términos revisados.',
+          closing:
+            'Si alguna disposición de estos Términos se considera inaplicable, las disposiciones restantes conservarán plena validez y efecto. Para consultas sobre estos Términos y Condiciones, contáctanos a través de nuestra página de Contacto.',
+        },
+      },
+    },
+    privacyPage: {
+      eyebrow: 'Legal y Protección de Datos',
+      title: 'Política de Privacidad',
+      subtitle:
+        'Cómo NIRAYA recopila, utiliza, almacena, comparte y protege la información personal en nuestro directorio de yoga, clases, retiros, productos y servicios de cuenta.',
+      effectiveLabel: 'Fecha de Entrada en Vigor',
+      effectiveDate: '5 de diciembre de 2026',
+      updatedLabel: 'Última Actualización',
+      lastUpdated: '5 de diciembre de 2026',
+      controllerLabel: 'Responsable del Tratamiento',
+      tocTitle: 'En Esta Página',
+      relatedNote: 'Consulta nuestras reglas de la plataforma o contáctanos sobre tus datos.',
+      summaryTitle: 'Resumen en Lenguaje Claro',
+      summaryBody:
+        'NIRAYA recopila únicamente la información necesaria para operar tu cuenta, mostrar perfiles públicos de docentes o estudios que decidas publicar, atender reservas o consultas y recordar preferencias como tu idioma. No vendemos tus datos personales a corredores de datos.',
+      sections: {
+        collect: {
+          heading: 'Información que Recopilamos',
+          intro:
+            'Las categorías de información que recopilamos dependen de cómo interactúes con NIRAYA: al navegar públicamente, crear una cuenta, publicar un estudio o clase, consultar o adquirir productos/retiros o contactar a soporte.',
+          bullets: [
+            'Datos de Cuenta e Identidad: Correo electrónico, nombre visible, credenciales de autenticación o identificadores de inicio de sesión de terceros y URL de avatar opcional.',
+            'Datos de Docentes, Yogis y Estudios: Biografía, especialidades, horarios de clases, retiros, ubicación del estudio y enlaces de contacto enviados para exhibición pública o de socios.',
+            'Registros de Transacciones, Reservas y Consultas: Información necesaria para gestionar o registrar consultas de clases/retiros, pedidos, incorporación de estudios y mensajes de soporte.',
+            'Datos Técnicos y de Uso: Dirección IP, tipo de navegador y dispositivo, sistema operativo, URL de referencia, páginas visitadas, idioma seleccionado (EN, 中文, ES) y registros de diagnóstico o errores.',
+          ],
+        },
+        use: {
+          heading: 'Cómo Usamos la Información Personal',
+          intro:
+            'Tratamos la información personal únicamente cuando contamos con una base legal o un interés legítimo para hacerlo:',
+          bullets: [
+            'Proveer y mantener las funciones principales de la plataforma, incluida la autenticación, el acceso al panel y la búsqueda/descubrimiento de yogis, clases, retiros y productos.',
+            'Crear, mostrar y administrar perfiles públicos o verificados de docentes y estudios según lo indique el titular de la cuenta.',
+            'Comunicarnos respecto a consultas, reservas, avisos de seguridad de la cuenta, actualizaciones de políticas y solicitudes de soporte.',
+            'Preservar la integridad de la plataforma, prevenir fraudes o abusos, diagnosticar fallos técnicos y mejorar la experiencia en los idiomas disponibles.',
+          ],
+        },
+        thirdParties: {
+          heading: 'Autenticación, Infraestructura y Proveedores',
+          intro:
+            'NIRAYA utiliza proveedores de infraestructura y servicios evaluados para alojar la plataforma, autenticar sesiones y almacenar datos de la aplicación bajo obligaciones contractuales de confidencialidad y seguridad.',
+          bullets: [
+            'Autenticación y Alojamiento de Base de Datos: Las sesiones de cuenta y los registros de perfil (incluidos campos asociados de docentes) se gestionan mediante nuestra infraestructura de autenticación y base de datos.',
+            'Contenido Publicado: La información que decidas publicar en páginas públicas de yogis, clases, retiros o estudios será visible para quienes visiten la plataforma.',
+            'Divulgaciones Legales y de Seguridad: Podemos divulgar información cuando lo exija la ley aplicable, una orden judicial o un proceso legal válido, o cuando sea necesario para proteger derechos, seguridad e integridad.',
+          ],
+        },
+        cookies: {
+          heading: 'Cookies, Almacenamiento Local e Idioma',
+          intro:
+            'Utilizamos mecanismos de almacenamiento en el navegador —como cookies y almacenamiento local— estrictamente necesarios para el funcionamiento esencial y las preferencias del usuario.',
+          bullets: [
+            'Almacenamiento de Sesión y Seguridad: Se utiliza para mantener sesiones autenticadas, prevenir accesos no autorizados y conservar la estabilidad de tu cuenta.',
+            'Preferencias de Idioma e Interfaz: Se utiliza para recordar el idioma elegido y el estado de navegación entre visitas.',
+            'Controles del Navegador: Puedes borrar o bloquear cookies y almacenamiento local desde la configuración de tu navegador, aunque desactivar el almacenamiento esencial puede afectar el inicio de sesión y las funciones de cuenta.',
+          ],
+        },
+        security: {
+          heading: 'Conservación de Datos y Medidas de Seguridad',
+          intro:
+            'Conservamos la información personal solo durante el tiempo necesario para cumplir los fines descritos en esta política, cumplir obligaciones legales, fiscales o contables, resolver disputas y hacer cumplir nuestros acuerdos.',
+          bullets: [
+            'Aplicamos medidas administrativas, técnicas y organizativas —como cifrado TLS en tránsito y controles de acceso— para proteger los datos personales frente a accesos no autorizados, alteración o pérdida.',
+            'Ninguna transmisión por internet ni método de almacenamiento electrónico es 100 % invulnerable; utiliza una contraseña robusta y avísanos de inmediato si sospechas un acceso no autorizado a tu cuenta.',
+          ],
+        },
+        transfers: {
+          heading: 'Transferencias Internacionales de Datos',
+          intro:
+            'Dado que NIRAYA atiende a usuarios y practicantes en distintas regiones y emplea infraestructura en la nube que puede operar fuera de tu jurisdicción, tu información puede transferirse y tratarse en países con normativas de protección de datos diferentes.',
+          bullets: [
+            'Cuando la ley aplicable lo requiera, adoptamos medidas razonables para aplicar salvaguardas adecuadas a las transferencias transfronterizas.',
+          ],
+        },
+        rights: {
+          heading: 'Tus Derechos de Privacidad y Opciones',
+          intro:
+            'Según tu ubicación y la normativa aplicable, puedes contar con los siguientes derechos sobre tu información personal:',
+          bullets: [
+            'Acceso y Portabilidad: Solicitar confirmación de si tratamos tus datos personales y obtener una copia de los datos elegibles de tu cuenta.',
+            'Rectificación y Eliminación: Actualizar datos inexactos del perfil o solicitar la eliminación de tu cuenta y datos personales asociados, salvo excepciones legales de conservación.',
+            'Oposición, Limitación y Retiro del Consentimiento: Oponerte o limitar ciertos tratamientos, o retirar el consentimiento cuando el tratamiento se base en él, sin afectar la licitud del tratamiento previo.',
+            'No Discriminación: No te discriminaremos por ejercer tus derechos de privacidad.',
+          ],
+        },
+        contact: {
+          heading: 'Actualizaciones de la Política y Contacto',
+          intro:
+            'Podemos actualizar esta Política de Privacidad periódicamente para reflejar cambios en nuestros servicios, operaciones técnicas o requisitos legales. Cuando haya cambios relevantes, actualizaremos la fecha de "Última Actualización" y notificaremos cuando corresponda.',
+          closing:
+            'Si tienes preguntas sobre esta Política de Privacidad o deseas ejercer tus derechos, escríbenos a través de nuestra página de Contacto indicando los detalles de tu solicitud para verificarla y asistirte.',
+        },
+      },
+    },
     blogPage: {
       badge: 'Editorial y Práctica',
       heading: 'Blog de Yoga y Vida Consciente',
@@ -1189,6 +1901,10 @@ export const translations = {
       privacy: 'Privacidad',
       terms: 'Términos de Uso',
       rights: 'Todos los derechos reservados.',
+      studioCtaTitle: 'Comparte tu práctica con la comunidad NIRAYA',
+      studioCtaSub: 'Registra tu estudio, organiza retiros y conecta con practicantes conscientes',
+      legal:'Aspectos legales y confianza',
+      language: 'Idioma'
     },
     yogisPage: {
       eyebrow: 'Directorio Certificado',
@@ -1289,6 +2005,7 @@ export const translations = {
       searchPlaceholder: 'Buscar producto o marca...',
       allCategories: 'Todo',
       categories: {
+        allCategories: 'Todo',
         Mats: 'Mats',
         Props: 'Accesorios',
         Apparel: 'Ropa',
@@ -1447,6 +2164,37 @@ export const translations = {
     },
     yogiDashboard: {
         
+      locationSectionTitle: "Ubicación de la clase",
+      selectLocation: "Elegir una ubicación guardada",
+      selectLocationPlaceholder: "Selecciona una ubicación...",
+      newLocation: "Añadir nueva ubicación",
+      locationNameLabel: "Nombre del lugar",
+      locationNamePlaceholder: "Ej. Estudio de Yoga, Parque Central, Playa",
+      locationAddressLabel: "Dirección completa",
+      locationAddressPlaceholder: "Calle, número, edificio...",
+      locationCityPlaceholder: "Ciudad",
+      locationDistrictPlaceholder: "Distrito (opcional)",
+      locationCountryPlaceholder: "País",
+      locationHelp: "Guarda ubicaciones para reutilizarlas en futuras clases.",
+      saveLocationBtn: "Guardar ubicación",
+      updateLocationBtn: "Actualizar ubicación",
+      locationSaved: "Ubicación guardada correctamente.",
+      locationRequired: "Introduce el nombre del lugar, la dirección y la ciudad.",
+      classImageLabel: "Imagen de portada de la clase",
+      classImageHelp: "JPG, PNG o WebP. Tamaño máximo: 5 MB.",
+      existingImage: "Esta clase ya tiene una imagen guardada.",
+      imageInvalid: "Selecciona una imagen JPG, PNG o WebP válida.",
+      imageTooLarge: "La imagen debe pesar menos de 5 MB.",
+      weekdayLabels: { 
+        Monday: 'Lunes',
+        Tuesday: 'Martes',
+        Wednesday: 'Miércoles',
+        Thursday: 'Jueves',
+        Friday: 'Viernes',
+        Saturday: 'Sábado',
+        Sunday: 'Domingo',
+
+        },
       styleLabels: {
         Vinyasa: 'Vinyasa',
         Hatha: 'Hatha',

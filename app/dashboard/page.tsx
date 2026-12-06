@@ -1,14 +1,22 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { useLanguage } from '@/components/LanguageProvider';
 import { translations } from '@/lib/translations';
 import { CertificationLevel, ClassFormat, Locale, TimeSlot, YogaLevel, YogaStyle } from '@/lib/types';
-const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
-type Weekday = (typeof WEEKDAYS)[number];
+const WEEKDAY_KEYS = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+] as const;
+
+type WeekdayKey = (typeof WEEKDAY_KEYS)[number]; 
 
 interface TeacherRow {
   id: string;
@@ -18,6 +26,7 @@ interface TeacherRow {
   city: string;
   district: string;
   country: string;
+  avatar_url: string | null;
   hourly_rate_usd: number;
   years_experience: number;
   certification: CertificationLevel;
@@ -28,24 +37,37 @@ interface TeacherRow {
   payment_instructions: string;
   bio: { en: string; 'zh-TW': string; es: string };
 }
-
-interface ClassRow {
+interface LocationRow {
+  id: string;
+  teacher_user_id: string;
+  location_name: string;
+  address: string;
+  city: string;
+  district: string | null;
+  country: string;
+  created_at: string;
+  updated_at: string;
+}
+interface ClassRow {  
+  studio_name: string;
+  city: string;
+  location_id: string | null;
+  image_path: string | null;
+  cover_url: string | null;
   id: string;
   slug: string;
   title: { en: string; 'zh-TW': string; es: string };
   description: { en: string; 'zh-TW': string; es: string };
   style: YogaStyle;
   level: YogaLevel;
-  class_format: 'In-Person' | 'Online';
-  studio_name: string;
-  city: string;
+  class_format: 'In-Person' | 'Online'; 
   schedule_day: string;
   time_slot: TimeSlot;
   schedule_time: string;
   duration_minutes: number;
   price_usd: number;
   max_capacity: number;
-  spots_left: number;
+  spots_left: number;  
 }
 
 interface AlertRow {
@@ -70,9 +92,32 @@ interface ReservationRow {
 }
 
 export default function YogiDashboardPage() {
-  
-  const { locale } = useLanguage();
-  const c = translations[locale]?.yogiDashboard ?? translations.en.yogiDashboard;
+  // Reusable locations
+  const [locations, setLocations] = useState<LocationRow[]>([]);
+  const [selectedLocationId, setSelectedLocationId] = useState('');
+const [avatarFile, setAvatarFile] = useState<File | null>(null);
+const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [locationName, setLocationName] = useState('');
+  const [locationAddress, setLocationAddress] = useState('');
+  const [locationCity, setLocationCity] = useState('Taipei');
+  const [locationDistrict, setLocationDistrict] = useState('');
+  const [locationCountry, setLocationCountry] = useState('Taiwan');
+
+  // Class image
+  const [classImage, setClassImage] = useState<File | null>(null);
+  const [existingImagePath, setExistingImagePath] = useState<string | null>(null);
+  const { locale } = useLanguage(); 
+  const c: any = translations[locale]?.yogiDashboard ?? translations.en.yogiDashboard;
+
+  const weekdayLabels: Record<WeekdayKey, string> = {
+    Monday: (c.weekdayLabels as Partial<Record<WeekdayKey, string>> | undefined)?.Monday ?? 'Monday',
+    Tuesday: (c.weekdayLabels as Partial<Record<WeekdayKey, string>> | undefined)?.Tuesday ?? 'Tuesday',
+    Wednesday: (c.weekdayLabels as Partial<Record<WeekdayKey, string>> | undefined)?.Wednesday ?? 'Wednesday',
+    Thursday: (c.weekdayLabels as Partial<Record<WeekdayKey, string>> | undefined)?.Thursday ?? 'Thursday',
+    Friday: (c.weekdayLabels as Partial<Record<WeekdayKey, string>> | undefined)?.Friday ?? 'Friday',
+    Saturday: (c.weekdayLabels as Partial<Record<WeekdayKey, string>> | undefined)?.Saturday ?? 'Saturday',
+    Sunday: (c.weekdayLabels as Partial<Record<WeekdayKey, string>> | undefined)?.Sunday ?? 'Sunday',
+  }; 
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
@@ -94,8 +139,6 @@ export default function YogiDashboardPage() {
   const [classStyle, setClassStyle] = useState<YogaStyle>('Vinyasa');
   const [classLevel, setClassLevel] = useState<YogaLevel>('All Levels');
   const [classFormat, setClassFormat] = useState<'In-Person' | 'Online'>('In-Person');
-  const [studioName, setStudioName] = useState('');
-  const [classCity, setClassCity] = useState('Taipei');
   const [scheduleDay, setScheduleDay] = useState('Mon & Wed');
   const [timeSlot, setTimeSlot] = useState<TimeSlot>('Morning');
   const [scheduleTime, setScheduleTime] = useState('08:00 AM');
@@ -109,13 +152,14 @@ export default function YogiDashboardPage() {
     .map((d) => d.trim())
     .filter(Boolean);
 
-  const handleToggleDay = (day: Weekday) => {
+  const handleToggleDay = (day: WeekdayKey) => {
     const exists = selectedDays.includes(day);
     const next = exists ? selectedDays.filter((d) => d !== day) : [...selectedDays, day];
     setScheduleDay(next.join(', '));
   };
   const loadDashboard = useCallback(async () => {
     setLoading(true);
+    
     const supabase = getSupabaseBrowserClient();
     const { data: authData } = await supabase.auth.getUser();
 
@@ -126,7 +170,17 @@ export default function YogiDashboardPage() {
 
     const uid = authData.user.id;
     setUserId(uid);
+    const { data: locationRows, error: locationError } = await supabase
+      .from('teacher_locations')
+      .select('*')
+      .eq('teacher_user_id', uid)
+      .order('location_name', { ascending: true });
 
+    if (locationError) {
+      setStatusBanner(`${c.errPrefix} ${locationError.message}`);
+    }
+
+    setLocations((locationRows as LocationRow[]) || []);
     const { data: tRow } = await supabase
       .from('teachers')
       .select('*')
@@ -136,7 +190,7 @@ export default function YogiDashboardPage() {
     if (tRow) {
       setTeacher(tRow as TeacherRow);
       setSpecialtiesInput((tRow.specialties || []).join(', '));
-      setClassCity(tRow.city || 'Taipei');
+      setLocationCity(tRow.city || 'Taipei');
     }
 
     const { data: cRows } = await supabase
@@ -166,26 +220,95 @@ export default function YogiDashboardPage() {
   useEffect(() => {
     loadDashboard();
   }, [loadDashboard]);
+  const handleSelectLocation = (locationId: string) => {
+    setSelectedLocationId(locationId);
 
-  const handleSaveProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!teacher || !userId) return;
-    setSavingProfile(true);
-    setStatusBanner('');
+    if (locationId === 'new') {
+      setSelectedLocationId('');
+      setLocationName('');
+      setLocationAddress('');
+      setLocationCity('Taipei');
+      setLocationDistrict('');
+      setLocationCountry('Taiwan');
+      return;
+    }
 
-    const supabase = getSupabaseBrowserClient();
+    const location = locations.find((item) => item.id === locationId);
+
+    if (location) {
+      setLocationName(location.location_name);
+      setLocationAddress(location.address);
+      setLocationCity(location.city);
+      setLocationDistrict(location.district || '');
+      setLocationCountry(location.country);
+    }
+  };
+
+const handleSaveProfile = async (e: React.FormEvent) => {
+  e.preventDefault();
+
+  if (!teacher || !userId) return;
+
+  setSavingProfile(true);
+  setStatusBanner('');
+
+  const supabase = getSupabaseBrowserClient();
+
+  try {
     const specialties = specialtiesInput
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
 
-    const { error } = await supabase
+    let avatarUrl = teacher.avatar_url || null;
+
+    // Upload a new profile image if one was selected
+    if (avatarFile) {
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(avatarFile.type)) {
+        throw new Error('Please select a JPG, PNG or WebP image.');
+      }
+
+      if (avatarFile.size > 5 * 1024 * 1024) {
+        throw new Error('The profile image must be smaller than 5 MB.');
+      }
+
+      const extension =
+        avatarFile.type === 'image/jpeg'
+          ? 'jpg'
+          : avatarFile.type === 'image/png'
+            ? 'png'
+            : 'webp';
+
+      const filePath = `${userId}/${crypto.randomUUID()}.${extension}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('teacher-photos')
+        .upload(filePath, avatarFile, {
+          cacheControl: '3600',
+          upsert: false,
+          contentType: avatarFile.type,
+        });
+
+      if (uploadError) {
+        throw new Error(`Image upload failed: ${uploadError.message}`);
+      }
+
+      const { data: publicUrlData } = supabase.storage
+        .from('teacher-photos')
+        .getPublicUrl(filePath);
+
+      avatarUrl = publicUrlData.publicUrl;
+    }
+
+    // Save teacher profile information
+    const { data: updatedTeacher, error: updateError } = await supabase
       .from('teachers')
       .update({
         name: teacher.name,
         city: teacher.city,
         district: teacher.district,
         country: teacher.country,
+        avatar_url: avatarUrl,
         hourly_rate_usd: Number(teacher.hourly_rate_usd),
         years_experience: Number(teacher.years_experience),
         certification: teacher.certification,
@@ -197,19 +320,62 @@ export default function YogiDashboardPage() {
         bio: teacher.bio,
       })
       .eq('id', teacher.id)
-      .eq('user_id', userId);
+      .eq('user_id', userId)
+      .select('*')
+      .single();
 
+    if (updateError) {
+      throw new Error(`Profile could not be saved: ${updateError.message}`);
+    }
+
+    if (!updatedTeacher) {
+      throw new Error('The profile update returned no data.');
+    }
+
+    // Update local state with the saved profile
+    setTeacher(updatedTeacher as TeacherRow);
+    setSpecialtiesInput(specialties.join(', '));
+
+    // Clear selected file after successful upload
+    setAvatarFile(null);
+
+    if (avatarUrl) {
+      setAvatarPreview(avatarUrl);
+    }
+
+    setStatusBanner(c.profileSaved || 'Profile saved successfully.');
+  } catch (error) {
+    console.error('Profile save error:', error);
+
+    setStatusBanner(
+      `${c.errPrefix || 'Error:'} ${
+        error instanceof Error ? error.message : 'Something went wrong.'
+      }`
+    );
+  } finally {
     setSavingProfile(false);
-    setStatusBanner(error ? `${c.errPrefix} ${error.message}` : c.profileSaved);
-  };
+  }
+};
+
 
   const resetClassForm = () => {
     setEditingClassId(null);
     setClassTitleEn('');
     setClassTitleZh('');
     setClassTitleEs('');
-    setStudioName('');
+    setClassStyle('Vinyasa');
+    setClassLevel('All Levels');
+    setClassFormat('In-Person');
+    setSelectedLocationId('');
+    setLocationName('');
+    setLocationAddress('');
+    setLocationCity(teacher?.city || 'Taipei');
+    setLocationDistrict('');
+    setLocationCountry('Taiwan');
+    setClassImage(null);
+    setExistingImagePath(null);
     setScheduleDay('Mon & Wed');
+    setTimeSlot('Morning');
     setScheduleTime('08:00 AM');
     setDurationMinutes(60);
     setPriceUsd(20);
@@ -217,50 +383,175 @@ export default function YogiDashboardPage() {
     setSpotsLeft(15);
   };
 
- const startEditClass = (item: ClassRow) => {
+  const handleSaveLocation = async () => {
+    if (!userId) return;
+    if (!locationName.trim() || !locationAddress.trim() || !locationCity.trim() || !locationCountry.trim()) {
+      setStatusBanner((c.locationRequired || 'Please complete the location name, address, city and country.'));
+      return;
+    }
+
+    const supabase = getSupabaseBrowserClient();
+    const locationPayload = {
+      teacher_user_id: userId,
+      location_name: locationName.trim(),
+      address: locationAddress.trim(),
+      city: locationCity.trim(),
+      district: locationDistrict.trim() || null,
+      country: locationCountry.trim(),
+      updated_at: new Date().toISOString(),
+    };
+
+    const result = selectedLocationId
+      ? await supabase.from('teacher_locations').update(locationPayload)
+          .eq('id', selectedLocationId).eq('teacher_user_id', userId).select('*').single()
+      : await supabase.from('teacher_locations').insert(locationPayload).select('*').single();
+
+    if (result.error || !result.data) {
+      setStatusBanner(`${c.errPrefix} ${result.error?.message || 'Location could not be saved.'}`);
+      return;
+    }
+
+    const savedLocation = result.data as LocationRow;
+    setLocations((previous) =>
+      [...previous.filter((item) => item.id !== savedLocation.id), savedLocation]
+        .sort((a, b) => a.location_name.localeCompare(b.location_name))
+    );
+    setSelectedLocationId(savedLocation.id);
+    setStatusBanner((c.locationSaved || 'Location saved successfully.') || 'Location saved.');
+  };
+
+  const startEditClass = (item: ClassRow) => {
     setEditingClassId(item.id);
-    setClassTitleEn(item.title.en);
-    setClassTitleZh(item.title['zh-TW']);
-    setClassTitleEs(item.title.es);
+    setClassTitleEn(item.title?.en || '');
+    setClassTitleZh(item.title?.['zh-TW'] || '');
+    setClassTitleEs(item.title?.es || '');
     setClassStyle(item.style);
     setClassLevel(item.level);
     setClassFormat(item.class_format);
-    setStudioName(item.studio_name);
-    setClassCity(item.city);
-
-    const normalizedDays = (item.schedule_day || '')
-      .split(/[,&]+/)
-      .map((d) => d.trim())
-      .filter(Boolean)
-      .join(', ');
-    setScheduleDay(normalizedDays || 'Mon, Wed');
-
+    setScheduleDay((item.schedule_day || '').split(/[,&]+/).map((day) => day.trim()).filter(Boolean).join(', ') || 'Mon, Wed');
     setTimeSlot(item.time_slot);
-    setScheduleTime(item.schedule_time);
-    setDurationMinutes(item.duration_minutes);
-    setPriceUsd(item.price_usd);
-    setMaxCapacity(item.max_capacity);
-    setSpotsLeft(item.spots_left);
+    setScheduleTime(item.schedule_time || '08:00 AM');
+    setDurationMinutes(item.duration_minutes || 60);
+    setPriceUsd(item.price_usd || 20);
+    setMaxCapacity(item.max_capacity || 15);
+    setSpotsLeft(item.spots_left ?? item.max_capacity ?? 15);
+    setSelectedLocationId(item.location_id || '');
+    setClassImage(null);
+    setExistingImagePath(item.image_path || null);
+
+    const savedLocation = locations.find((location) => location.id === item.location_id);
+    if (savedLocation) {
+      setLocationName(savedLocation.location_name);
+      setLocationAddress(savedLocation.address);
+      setLocationCity(savedLocation.city);
+      setLocationDistrict(savedLocation.district || '');
+      setLocationCountry(savedLocation.country);
+    } else {
+      setLocationName(item.studio_name || '');
+      setLocationAddress('');
+      setLocationCity(item.city || teacher?.city || 'Taipei');
+      setLocationDistrict('');
+      setLocationCountry('Taiwan');
+    }
   };
 
   const handleSaveClass = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!userId) return;
+    if (!classTitleEn.trim()) {
+      setStatusBanner('Please enter the class title in English.');
+      return;
+    }
+
+    const isInPerson = classFormat === 'In-Person';
+    if (isInPerson && (!locationName.trim() || !locationAddress.trim() || !locationCity.trim() || !locationCountry.trim())) {
+      setStatusBanner((c.locationRequired || 'Please complete the location name, address, city and country.'));
+      return;
+    }
+
     setSavingClass(true);
     setStatusBanner('');
-
     const supabase = getSupabaseBrowserClient();
-    const safeMax = Math.max(1, Number(maxCapacity));
-    const safeSpots = Math.max(0, Math.min(safeMax, Number(spotsLeft)));
 
+    let savedLocation: LocationRow | null = null;
+    if (isInPerson) {
+      const locationPayload = {
+        teacher_user_id: userId,
+        location_name: locationName.trim(),
+        address: locationAddress.trim(),
+        city: locationCity.trim(),
+        district: locationDistrict.trim() || null,
+        country: locationCountry.trim(),
+        updated_at: new Date().toISOString(),
+      };
+
+      const locationResult = selectedLocationId
+        ? await supabase.from('teacher_locations').update(locationPayload)
+            .eq('id', selectedLocationId).eq('teacher_user_id', userId).select('*').single()
+        : await supabase.from('teacher_locations').insert(locationPayload).select('*').single();
+
+      if (locationResult.error || !locationResult.data) {
+        setSavingClass(false);
+        setStatusBanner(`${c.errPrefix} ${locationResult.error?.message || 'Location could not be saved.'}`);
+        return;
+      }
+
+      savedLocation = locationResult.data as LocationRow;
+      setSelectedLocationId(savedLocation.id);
+      setLocations((previous) =>
+        [...previous.filter((item) => item.id !== savedLocation!.id), savedLocation!]
+          .sort((a, b) => a.location_name.localeCompare(b.location_name))
+      );
+    }
+
+    let imagePath = existingImagePath;
+    let uploadedImagePath: string | null = null;
+    if (classImage) {
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(classImage.type)) {
+        setSavingClass(false);
+        setStatusBanner((c.imageInvalid || 'Please select a valid JPG, PNG or WebP image.') || 'Choose a JPG, PNG or WebP image.');
+        return;
+      }
+      if (classImage.size > 5 * 1024 * 1024) {
+        setSavingClass(false);
+        setStatusBanner((c.imageTooLarge || 'The image must be smaller than 5 MB.') || 'The image must be smaller than 5 MB.');
+        return;
+      }
+
+      const extension = classImage.type === 'image/jpeg' ? 'jpg' : classImage.type === 'image/png' ? 'png' : 'webp';
+      const newPath = `${userId}/${crypto.randomUUID()}.${extension}`;
+      const { error: uploadError } = await supabase.storage.from('class-images').upload(newPath, classImage, {
+        cacheControl: '3600',
+        upsert: false,
+        contentType: classImage.type,
+      });
+
+      if (uploadError) {
+        setSavingClass(false);
+        setStatusBanner(`${c.errPrefix} ${uploadError.message}`);
+        return;
+      }
+      imagePath = newPath;
+      uploadedImagePath = newPath;
+    }
+
+    // Use the public URL for the image stored in Supabase Storage.
+    // If no new image is uploaded, preserve the existing class cover URL.
+    const existingClass = editingClassId
+      ? classes.find((item) => item.id === editingClassId)
+      : undefined;
+
+    const imageUrl = imagePath
+      ? supabase.storage.from('class-images').getPublicUrl(imagePath).data.publicUrl
+      : existingClass?.cover_url ?? null;
+
+    const safeMax = Math.max(1, Number(maxCapacity) || 1);
+    const safeSpots = Math.max(0, Math.min(safeMax, Number(spotsLeft) || 0));
     const payload = {
       teacher_user_id: userId,
       teacher_slug: teacher?.slug ?? null,
-      teacher_name: teacher?.name ?? 'Instructor', 
-      teacher_id: teacher?.id ?? null, 
-      slug: editingClassId
-        ? undefined
-        : `${classTitleEn.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now()}`,
+      teacher_name: teacher?.name ?? 'Instructor',
+      teacher_id: teacher?.id ?? null,
       title: {
         en: classTitleEn.trim(),
         'zh-TW': classTitleZh.trim() || classTitleEn.trim(),
@@ -274,9 +565,11 @@ export default function YogiDashboardPage() {
       style: classStyle,
       level: classLevel,
       class_format: classFormat,
-      studio_name: studioName.trim() || `${classCity} Yoga Shala`,
-      city: classCity.trim() || 'Taipei',
-      district: teacher?.district || 'Central',
+      studio_name: isInPerson ? savedLocation!.location_name : 'Online',
+      city: isInPerson ? savedLocation!.city : (teacher?.city || 'Online'),
+      location_id: savedLocation?.id ?? null,
+      image_path: imagePath,
+      district: isInPerson ? (savedLocation!.district || teacher?.district || 'Central') : (teacher?.district || 'Central'),
       lat: 25.033,
       lng: 121.5654,
       schedule_day: scheduleDay.trim(),
@@ -286,25 +579,29 @@ export default function YogiDashboardPage() {
       price_usd: Number(priceUsd) || 15,
       max_capacity: safeMax,
       spots_left: safeSpots,
-      cover_url:
-        'https://images.unsplash.com/photo-1599901860904-17e6ed7083a0?auto=format&fit=crop&w=800&q=80',
+      cover_url: imageUrl,
       featured: false,
     };
 
-    const { error } = editingClassId
-      ? await supabase
-          .from('classes')
-          .update(payload)
-          .eq('id', editingClassId)
-          .eq('teacher_user_id', userId)
-      : await supabase.from('classes').insert(payload);
+    const result = editingClassId
+      ? await supabase.from('classes').update(payload).eq('id', editingClassId).eq('teacher_user_id', userId)
+      : await supabase.from('classes').insert({
+          ...payload,
+          slug: `${classTitleEn.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${Date.now()}`,
+        });
 
-    setSavingClass(false);
-    if (error) {
-      setStatusBanner(`${c.errSaveClassPrefix} ${error.message}`);
+    if (result.error) {
+      if (uploadedImagePath) await supabase.storage.from('class-images').remove([uploadedImagePath]);
+      setSavingClass(false);
+      setStatusBanner(`${c.errSaveClassPrefix} ${result.error.message}`);
       return;
     }
 
+    if (uploadedImagePath && existingImagePath) {
+      await supabase.storage.from('class-images').remove([existingImagePath]);
+    }
+
+    setSavingClass(false);
     resetClassForm();
     setStatusBanner(c.classSaved);
     await loadDashboard();
@@ -468,7 +765,70 @@ export default function YogiDashboardPage() {
             className="space-y-4 rounded-3xl border border-[#DFD5C3] bg-white p-6 lg:col-span-5"
           >
             <h2 className="text-xl font-bold text-[#2B2118]">{c.editProfileTitle}</h2>
+          <div>
+            <label className="block text-xs font-semibold text-[#2B2118]">
+              Teacher profile image
+            </label>
 
+            <div className="mt-3 flex items-center gap-4">
+              <div className="h-24 w-24 shrink-0 overflow-hidden rounded-full border border-[#DFD5C3] bg-[#F7F3EB]">
+                {(avatarPreview || teacher.avatar_url) ? (
+                  <img
+                    src={avatarPreview || teacher.avatar_url || ''}
+                    alt={`${teacher.name} profile`}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full items-center justify-center text-center text-xs text-[#8C5F20]">
+                    No photo
+                  </div>
+                )}
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] || null;
+
+                    if (!file) return;
+
+                    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                      setStatusBanner('Please select a JPG, PNG or WebP image.');
+                      e.target.value = '';
+                      return;
+                    }
+
+                    if (file.size > 5 * 1024 * 1024) {
+                      setStatusBanner('The image must be smaller than 5 MB.');
+                      e.target.value = '';
+                      return;
+                    }
+
+                    if (avatarPreview?.startsWith('blob:')) {
+                      URL.revokeObjectURL(avatarPreview);
+                    }
+
+                    setAvatarFile(file);
+                    setAvatarPreview(URL.createObjectURL(file));
+                    setStatusBanner('');
+                  }}
+                  className="block w-full text-xs text-[#2B2118] file:mr-3 file:rounded-lg file:border-0 file:bg-[#EDE5D8] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-[#2B2118]"
+                />
+
+                <p className="mt-2 text-[11px] text-[#8C8175]">
+                  JPG, PNG or WebP. Maximum 5 MB.
+                </p>
+
+                {avatarFile && (
+                  <p className="mt-2 break-all text-xs font-semibold text-[#8C5F20]">
+                    Selected: {avatarFile.name}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
             <div>
               <label className="block text-xs font-semibold text-[#2B2118]">{c.displayName}</label>
               <input
@@ -680,45 +1040,206 @@ export default function YogiDashboardPage() {
                   </option>
                 ))}
               </select>
+              
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <input
-                type="text"
-                placeholder={c.studioPlaceholder}
-                value={studioName}
-                onChange={(e) => setStudioName(e.target.value)}
-                className="rounded-xl border border-[#DFD5C3] bg-[#F7F3EB]/50 px-3.5 py-2 text-sm"
-              />
-              <input
-                type="text"
-                placeholder={c.timePlaceholder}
-                value={scheduleTime}
-                onChange={(e) => setScheduleTime(e.target.value)}
-                className="rounded-xl border border-[#DFD5C3] bg-[#F7F3EB]/50 px-3.5 py-2 text-sm"
-              />
-            </div>
+            <div className="grid gap-3 sm:grid-cols-1">
+            {/* Reusable Location Manager: only required for in-person classes */}
+              {classFormat === 'In-Person' && (
+              <div className="space-y-4 rounded-2xl border border-[#DFD5C3] bg-[#F7F3EB]/50 p-4">
 
-              <div className="rounded-xl border border-[#DFD5C3] bg-[#F7F3EB]/50 px-3.5 py-2.5 sm:col-span-2">
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                  {WEEKDAYS.map((day) => {
-                    const checked = selectedDays.includes(day);
-                    return (
-                      <label
-                        key={day}
-                        className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#2B2118]"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => handleToggleDay(day)}
-                          className="h-3.5 w-3.5 rounded border-[#DFD5C3] text-[#A8762E] focus:ring-[#A8762E]"
-                        />
-                        <span>{day}</span>
-                      </label>
-                    );
-                  })}
+                <h3 className="text-sm font-bold text-[#2B2118]">
+                  {(c.locationSectionTitle || 'Class Location')}
+                </h3>
+
+                {/* Select saved location */}
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#635447]">
+                    {(c.selectLocation || 'Choose a saved location')}
+                  </label>
+
+                  <select
+                    value={selectedLocationId || ''}
+                    onChange={(e) => handleSelectLocation(e.target.value)}
+                    className="w-full rounded-xl border border-[#DFD5C3] bg-white px-3.5 py-2.5 text-sm"
+                  >
+                    <option value="">
+                      {(c.selectLocationPlaceholder || 'Select a location...')}
+                    </option>
+
+                    {locations.map((location) => (
+                      <option key={location.id} value={location.id}>
+                        {location.location_name} — {location.city}
+                      </option>
+                    ))}
+
+                    <option value="new">
+                      + {(c.newLocation || 'Add a new location')}
+                    </option>
+                  </select>
                 </div>
+
+                {/* Location name */}
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#635447]">
+                    {(c.locationNameLabel || 'Location name')}
+                  </label>
+
+                  <input
+                    type="text"
+                    required={classFormat === 'In-Person'}
+                    placeholder={(c.locationNamePlaceholder || 'Yoga Studio, Park, Beach...')}
+                    value={locationName}
+                    onChange={(e) => setLocationName(e.target.value)}
+                    className="w-full rounded-xl border border-[#DFD5C3] bg-white px-3.5 py-2.5 text-sm"
+                  />
+                </div>
+
+                {/* Address */}
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#635447]">
+                    {(c.locationAddressLabel || 'Full address')}
+                  </label>
+
+                  <input
+                    type="text"
+                    required={classFormat === 'In-Person'}
+                    placeholder={(c.locationAddressPlaceholder || 'Street, building and number')}
+                    value={locationAddress}
+                    onChange={(e) => setLocationAddress(e.target.value)}
+                    className="w-full rounded-xl border border-[#DFD5C3] bg-white px-3.5 py-2.5 text-sm"
+                  />
+                </div>
+
+                {/* City / District */}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <input
+                    type="text"
+                    required={classFormat === 'In-Person'}
+                    placeholder={(c.locationCityPlaceholder || 'City')}
+                    value={locationCity}
+                    onChange={(e) => setLocationCity(e.target.value)}
+                    className="rounded-xl border border-[#DFD5C5] bg-white px-3.5 py-2.5 text-sm"
+                  />
+
+                  <input
+                    type="text"
+                    placeholder={(c.locationDistrictPlaceholder || 'District (optional)')}
+                    value={locationDistrict}
+                    onChange={(e) => setLocationDistrict(e.target.value)}
+                    className="rounded-xl border border-[#DFD5C5] bg-white px-3.5 py-2.5 text-sm"
+                  />
+                </div>
+
+                {/* Country */}
+                <input
+                  type="text"
+                  required={classFormat === 'In-Person'}
+                  placeholder={(c.locationCountryPlaceholder || 'Country')}
+                  value={locationCountry}
+                  onChange={(e) => setLocationCountry(e.target.value)}
+                  className="w-full rounded-xl border border-[#DFD5C5] bg-white px-3.5 py-2.5 text-sm"
+                />
+
+                <div className="flex flex-wrap items-center justify-between gap-3">
+
+                  <p className="text-[11px] text-[#635447]">
+                    {(c.locationHelp || 'Save locations to reuse them in future classes.')}
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={handleSaveLocation}
+                    className="rounded-xl border border-[#A8762E] px-4 py-2 text-xs font-semibold text-[#8C5F20] hover:bg-[#F5ECDD]"
+                  >
+                    {selectedLocationId ? (c.updateLocationBtn || 'Update location') : (c.saveLocationBtn || 'Save location')}
+                  </button>
+
+                </div>
+              </div>
+              )}
+
+            </div>
+            {/* Class Image */}
+            <div className="rounded-2xl border border-[#DFD5C3] bg-[#F7F3EB]/50 p-4">
+
+              <label className="mb-2 block text-xs font-semibold text-[#2B2118]">
+                {(c.classImageLabel || 'Class cover image')}
+              </label>
+
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => {
+                  const file = e.target.files?.[0] || null;
+
+                  if (!file) return;
+
+                  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                    setStatusBanner((c.imageInvalid || 'Please select a valid JPG, PNG or WebP image.'));
+                    e.target.value = '';
+                    return;
+                  }
+
+                  if (file.size > 5 * 1024 * 1024) {
+                    setStatusBanner((c.imageTooLarge || 'The image must be smaller than 5 MB.'));
+                    e.target.value = '';
+                    return;
+                  }
+
+                  setClassImage(file);
+                  setStatusBanner('');
+                }}
+                className="w-full text-xs text-[#635447] file:mr-3 file:rounded-lg file:border-0 file:bg-[#A8762E] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white"
+              />
+
+              <p className="mt-2 text-[11px] text-[#635447]">
+                {(c.classImageHelp || 'JPG, PNG or WebP. Maximum 5 MB.')}
+              </p>
+
+              {classImage && (
+                <p className="mt-2 text-xs font-semibold text-[#8C5F20]">
+                  {classImage.name}
+                </p>
+              )}
+
+              {!classImage && existingImagePath && (
+                <p className="mt-2 text-xs text-[#635447]">
+                  {(c.existingImage || 'An image is already saved for this class.')}
+                </p>
+              )}
+
+            </div>
+              <div className="grid rounded-xl border border-[#DFD5C3] bg-[#F7F3EB]/50 px-3.5 py-2.5 sm:col-span-2 sm:grid-cols-2"> 
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                      {WEEKDAY_KEYS.map((day) => {
+                        const checked = selectedDays.includes(day);
+                        return (
+                          <label
+                            key={day}
+                            className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#2B2118]"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => handleToggleDay(day)}
+                              className="h-3.5 w-3.5 rounded border-[#DFD5C3] text-[#A8762E] focus:ring-[#A8762E]"
+                            />
+                            <span>{weekdayLabels[day]}</span>
+                          </label>
+                        );
+                      })}
+                    </div> 
+                    <div>
+                      
+                      <input
+                        type="text"
+                        placeholder={c.timePlaceholder}
+                        value={scheduleTime}
+                        onChange={(e) => setScheduleTime(e.target.value)}
+                        className="rounded-xl border border-[#DFD5C3] bg-[#F7F3EB]/50 px-3.5 py-2 text-sm"
+                      />
+                    </div>
               </div>
             <div className="grid gap-3 sm:grid-cols-4">
               <div>

@@ -1,4 +1,4 @@
-'use client'; 
+'use client';
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -20,10 +20,11 @@ interface BlogEntry {
   title: LocalizedText;
   excerpt: LocalizedText;
   content: LocalizedText;
-  cover_url: string | null;
+  cover_url: string | null; 
   author_name: string;
   related_product_category: string;
   related_retreat_location: string;
+  tags?: string[];
   reading_time_minutes: number;
   published_at: string;
 }
@@ -38,6 +39,7 @@ interface ProductItem {
 }
 
 interface RetreatItem {
+  affiliate_url: any;
   id: string;
   slug?: string;
   title: string | LocalizedText;
@@ -45,12 +47,36 @@ interface RetreatItem {
   start_date?: string;
   price_usd?: number;
   cover_url?: string | null;
+  image_url?: string | null;
+  images?: string[] | null;
 }
 
 function resolveText(val: string | LocalizedText | undefined, locale: Locale): string {
   if (!val) return '';
   if (typeof val === 'string') return val;
   return val[locale] || val.en || '';
+}
+
+function rankRelatedBlogs(current: BlogEntry, candidates: BlogEntry[]): BlogEntry[] {
+  const currentCat = current.related_product_category?.trim().toLowerCase() || '';
+  const currentLoc = current.related_retreat_location?.trim().toLowerCase() || '';
+  const currentTags = new Set((current.tags || []).map((t) => t.toLowerCase()));
+
+  const scored = candidates.map((item) => {
+    let score = 0;
+    if (currentCat && item.related_product_category?.trim().toLowerCase() === currentCat) {
+      score += 3;
+    }
+    if (currentLoc && item.related_retreat_location?.trim().toLowerCase() === currentLoc) {
+      score += 3;
+    }
+    const overlap = (item.tags || []).filter((t) => currentTags.has(t.toLowerCase())).length;
+    score += overlap * 2;
+    return { item, score };
+  });
+
+  const matching = scored.filter((s) => s.score > 0).sort((a, b) => b.score - a.score);
+  return (matching.length > 0 ? matching : scored).slice(0, 3).map((s) => s.item);
 }
 
 function renderInline(text: string) {
@@ -202,6 +228,7 @@ export default function BlogDetailClient() {
   const copy = translations[locale]?.blogDetailPage ?? translations.en.blogDetailPage;
 
   const [post, setPost] = useState<BlogEntry | null>(null);
+  const [relatedBlogs, setRelatedBlogs] = useState<BlogEntry[]>([]);
   const [relatedProducts, setRelatedProducts] = useState<ProductItem[]>([]);
   const [relatedRetreats, setRelatedRetreats] = useState<RetreatItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -236,6 +263,22 @@ export default function BlogDetailClient() {
       setPost(entry);
 
       const promises: PromiseLike<void>[] = [];
+
+      // Fetch candidate published blogs (excluding current post) to link related articles
+      promises.push(
+        supabase
+          .from('blogs')
+          .select('*')
+          .eq('published', true)
+          .neq('id', entry.id)
+          .order('published_at', { ascending: false })
+          .limit(12)
+          .then(({ data }) => {
+            if (!active) return;
+            const candidates = (data as BlogEntry[]) || [];
+            setRelatedBlogs(rankRelatedBlogs(entry, candidates));
+          })
+      );
 
       if (entry.related_product_category?.trim()) {
         promises.push(
@@ -299,6 +342,7 @@ export default function BlogDetailClient() {
   const content = resolveText(post.content, locale);
 
   return (
+    <>
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
       <Link
         href="/blog"
@@ -336,6 +380,53 @@ export default function BlogDetailClient() {
       </article>
 
       <section className="mt-10 rounded-3xl border border-[#DFD5C3] bg-white p-6 sm:p-8">
+        <h2 className="text-xl font-bold text-[#2B2118]">Related Articles</h2>
+
+        {relatedBlogs.length === 0 ? (
+          <p className="mt-4 text-xs text-[#635447]">No related articles found.</p>
+        ) : (
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {relatedBlogs.map((item) => {
+              const itemTitle = resolveText(item.title, locale);
+              const itemExcerpt = resolveText(item.excerpt, locale);
+              return (
+                <Link
+                  key={item.id}
+                  href={`/blog/${item.slug}`}
+                  className="group block overflow-hidden rounded-2xl border border-[#DFD5C3] bg-[#F7F3EB]/40 transition hover:border-[#8C5F20]"
+                >
+                  {item.cover_url && (
+                    <img
+                      src={item.cover_url}
+                      alt={itemTitle}
+                      loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                      className="h-36 w-full object-cover"
+                    />
+                  )}
+                  <div className="p-4">
+                    <div className="text-sm font-bold text-[#2B2118] group-hover:text-[#8C5F20]">
+                      {itemTitle}
+                    </div>
+                    {itemExcerpt && (
+                      <p className="mt-1 line-clamp-2 text-xs text-[#635447]">
+                        {itemExcerpt}
+                      </p>
+                    )}
+                    <div className="mt-2 text-xs font-semibold text-[#8C5F20]">
+                      {item.reading_time_minutes || 5} {copy.minRead}
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      <section className="mt-8 rounded-3xl border border-[#DFD5C3] bg-white p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xl font-bold text-[#2B2118]">{copy.relatedProductsTitle}</h2>
           {post.related_product_category && (
@@ -378,50 +469,69 @@ export default function BlogDetailClient() {
           </div>
         )}
       </section>
+    </div> 
+    <div  className="bg-[#F7F3EB]">
+      <div  className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
 
-      <section className="mt-8 rounded-3xl border border-[#DFD5C3] bg-white p-6 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xl font-bold text-[#2B2118]">{copy.relatedRetreatsTitle}</h2>
-          {post.related_retreat_location && (
-            <span className="rounded-full bg-[#EDE6D8] px-3 py-1 text-xs font-semibold text-[#635447]">
-              {post.related_retreat_location}
-            </span>
-          )}
-        </div>
-
-        {relatedRetreats.length === 0 ? (
-          <p className="mt-4 text-xs text-[#635447]">
-            {copy.noRetreatsPrefix} &ldquo;{post.related_retreat_location}&rdquo;.
-          </p>
-        ) : (
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {relatedRetreats.map((ret) => {
-              const retTitle = resolveText(ret.title, locale);
-              return (
-                <div
-                  key={ret.id}
-                  className="rounded-2xl border border-[#DFD5C3] bg-[#F7F3EB]/40 p-4"
-                >
-                  {ret.cover_url && (
-                    <img
-                      src={ret.cover_url}
-                      alt={retTitle}
-                      className="h-36 w-full rounded-xl object-cover"
-                    />
-                  )}
-                  <div className="mt-3 text-sm font-bold text-[#2B2118]">{retTitle}</div>
-                  <div className="mt-1 text-xs text-[#635447]">{ret.location}</div>
-                  {typeof ret.price_usd === 'number' && (
-                    <div className="mt-2 text-xs font-bold text-[#8C5F20]">
-                      ${ret.price_usd}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+        <section>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xl font-bold text-[#2B2118]">{copy.relatedRetreatsTitle}</h2>
+            {post.related_retreat_location && (
+              <span className="rounded-full bg-[#EDE6D8] px-3 py-1 text-xs font-semibold text-[#635447]">
+                {post.related_retreat_location}
+              </span>
+            )}
           </div>
-        )}
-      </section>
+
+          {relatedRetreats.length === 0 ? (
+            <p className="mt-4 text-xs text-[#635447]">
+              {copy.noRetreatsPrefix} &ldquo;{post.related_retreat_location}&rdquo;.
+            </p>
+          ) : (
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {relatedRetreats.map((ret) => {
+                const retTitle = resolveText(ret.title, locale);
+                const retImage =
+                  ret.cover_url ||
+                  ret.image_url ||
+                  (Array.isArray(ret.images) ? ret.images[0] : null);
+                const retHref = `${ret.affiliate_url}`;
+
+                return (
+                  <Link
+                    key={ret.id}
+                    href={retHref}
+                    className="group block rounded-2xl border border-[#DFD5C3] bg-[#F7F3EB]/40 p-4 transition hover:border-[#8C5F20]"
+                  >
+                    {retImage && (
+                      <img
+                        src={retImage}
+                        alt={retTitle}
+                        loading="lazy"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                        className="h-36 w-full rounded-xl object-cover"
+                      />
+                    )}
+                    <div className="mt-3 text-sm font-bold text-[#2B2118] group-hover:text-[#8C5F20]">
+                      {retTitle}
+                    </div>
+                    <div className="mt-1 text-xs text-[#635447]">{ret.location}</div>
+                    {typeof ret.price_usd === 'number' && (
+                      <div className="mt-2 text-xs font-bold text-[#8C5F20]">
+                        ${ret.price_usd}
+                      </div>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
+      
     </div>
+    </>
   );
 }
