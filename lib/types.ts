@@ -38,6 +38,7 @@ export interface Teacher {
 export interface Product {
   id: string;
   slug: string;
+  name_en: string;
   name: LocalizedText;
   category: ProductCategory;
   brand: string;

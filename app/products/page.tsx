@@ -33,6 +33,8 @@ function toLocalizedText(
 
 function mapProductRow(row: Record<string, unknown>): Product {
   const slug = String(row.slug ?? row.id ?? '');
+  const productName = String(row.name_en ?? '').trim();
+
   const rawCategory = String(row.category ?? 'Mats');
   const category: ProductCategory = CATEGORIES.includes(rawCategory as ProductCategory)
     ? (rawCategory as ProductCategory)
@@ -41,11 +43,16 @@ function mapProductRow(row: Record<string, unknown>): Product {
   return {
     id: String(row.id ?? slug),
     slug,
-    name: toLocalizedText(row.name as Partial<LocalizedText> | string | null, slug),
+    name_en: productName,
+    name: {
+      en: productName,
+      'zh-TW': productName,
+      es: productName,
+    },
     category,
     brand: String(row.brand ?? ''),
     priceUsd: Number(row.price_usd ?? row.priceUsd ?? 0),
-    rating: Number(row.rating ?? 5),
+    rating: Number(row.rating ?? 0),
     imageUrl: String(row.image_url ?? row.imageUrl ?? ''),
     affiliateUrl: String(row.affiliate_url ?? row.affiliateUrl ?? '/products'),
     badge: row.badge

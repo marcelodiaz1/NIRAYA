@@ -11,7 +11,7 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="relative h-48 w-full overflow-hidden bg-[#EDE6D8]">
         <img
           src={product.imageUrl}
-          alt={pick(product.name)}
+          alt={product.name_en}
           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
         />
         {product.badge && (
@@ -25,18 +25,26 @@ export function ProductCard({ product }: { product: Product }) {
         <div>
           <div className="flex items-center justify-between text-xs text-[#635447]">
             <span>{product.brand} · {product.category}</span>
-            <span className="font-medium text-[#A8762E]">★ {product.rating.toFixed(1)}</span>
+            <span className="font-medium text-[#A8762E]">
+              ★ {product.rating.toFixed(1)}
+            </span>
           </div>
+
           <h3 className="mt-1.5 text-base font-semibold text-[#2B2118]">
-            {pick(product.name)}
+            {product.name_en}
           </h3>
         </div>
 
         <div className="mt-5 flex items-center justify-between border-t border-[#DFD5C3]/70 pt-4">
           <div>
-            <span className="text-lg font-bold text-[#2B2118]">${product.priceUsd}</span>
-            <span className="block text-[11px] text-[#635447]/70">{t.cards.affiliateNote}</span>
+            <span className="text-lg font-bold text-[#2B2118]">
+              ${product.priceUsd}
+            </span>
+            <span className="block text-[11px] text-[#635447]/70">
+              {t.cards.affiliateNote}
+            </span>
           </div>
+
           <a
             href={product.affiliateUrl}
             target="_blank"
