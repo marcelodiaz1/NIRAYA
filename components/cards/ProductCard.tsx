@@ -11,7 +11,7 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="relative h-48 w-full overflow-hidden bg-[#EDE6D8]">
         <img
           src={product.imageUrl}
-          alt={product.name_en}
+          alt={pick(product.name)}
           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
         />
         {product.badge && (
@@ -31,7 +31,7 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
 
           <h3 className="mt-1.5 text-base font-semibold text-[#2B2118]">
-            {product.name_en}
+            {pick(product.name)}
           </h3>
         </div>
 

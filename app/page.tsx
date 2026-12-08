@@ -163,7 +163,7 @@ function mapProductRow(row: Record<string, unknown>): Product {
   return {
     id: String(row.id ?? slug),
     slug,
-    name: toLocalizedText(row.name as Partial<LocalizedText> | string | null, slug),
+    name: toLocalizedText(row.name_en as Partial<LocalizedText> | string | null, slug),
     category,
     brand: String(row.brand ?? ''),
     priceUsd: Number(row.price_usd ?? row.priceUsd ?? 0),
