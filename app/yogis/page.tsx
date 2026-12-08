@@ -22,6 +22,8 @@ import {
 } from '@/components/yogis/YogiFilters';
 import { YogiTable } from '@/components/yogis/YogiTable';
 
+const ITEMS_PER_PAGE = 12;
+
 const INITIAL_FILTERS: YogiFilterState = {
   query: '',
   city: '',
@@ -121,13 +123,15 @@ function YogisDirectoryContent() {
   const [sortBy, setSortBy] =
     useState<YogiSortOption>('featured');
 
-  // Only Cards and Table views are available.
   const [viewMode, setViewMode] =
     useState<'cards' | 'table'>('cards');
 
   const [selectedTeacher, setSelectedTeacher] =
     useState<Teacher | null>(null);
 
+  const [currentPage, setCurrentPage] = useState(1);
+
+  // Load teachers from Supabase
   useEffect(() => {
     let active = true;
 
@@ -187,6 +191,7 @@ function YogisDirectoryContent() {
     };
   }, [preselectedSlug]);
 
+  // Available cities
   const cities = useMemo(
     () =>
       Array.from(
@@ -199,6 +204,7 @@ function YogisDirectoryContent() {
     [teachers]
   );
 
+  // Available specialties
   const styles = useMemo(
     () =>
       Array.from(
@@ -211,6 +217,7 @@ function YogisDirectoryContent() {
     [teachers]
   );
 
+  // Filter and sort teachers
   const filteredTeachers = useMemo(() => {
     const q = filters.query.trim().toLowerCase();
 
@@ -299,6 +306,45 @@ function YogisDirectoryContent() {
     });
   }, [teachers, filters, sortBy]);
 
+  // Reset pagination when filters or sorting change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filters, sortBy, viewMode]);
+
+  // Pagination calculations
+  const totalPages = Math.ceil(
+    filteredTeachers.length / ITEMS_PER_PAGE
+  );
+
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+
+  const endIndex = Math.min(
+    startIndex + ITEMS_PER_PAGE,
+    filteredTeachers.length
+  );
+
+  const paginatedTeachers = filteredTeachers.slice(
+    startIndex,
+    endIndex
+  );
+
+  // Change page
+  const handlePageChange = (page: number) => {
+    if (page < 1 || page > totalPages) return;
+
+    setCurrentPage(page);
+
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
+  };
+
+  const pageNumbers = Array.from(
+    { length: totalPages },
+    (_, index) => index + 1
+  );
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
 
@@ -344,7 +390,6 @@ function YogisDirectoryContent() {
 
       {/* Directory Content */}
       <div className="mt-8">
-
         {loading ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2].map((i) => (
@@ -374,7 +419,7 @@ function YogisDirectoryContent() {
           </div>
         ) : viewMode === 'cards' ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredTeachers.map((teacher) => (
+            {paginatedTeachers.map((teacher) => (
               <div
                 key={teacher.id}
                 onClick={() => setSelectedTeacher(teacher)}
@@ -386,11 +431,79 @@ function YogisDirectoryContent() {
           </div>
         ) : (
           <YogiTable
-            teachers={filteredTeachers}
+            teachers={paginatedTeachers}
             onSelectTeacher={setSelectedTeacher}
           />
         )}
       </div>
+
+      {/* Pagination */}
+      {!loading && filteredTeachers.length > 0 && (
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-[#DFD5C3] pt-6 sm:flex-row">
+
+          {/* Results Count */}
+          <p className="text-xs text-[#635447]">
+            {yp.showing}{' '}
+            <strong className="font-bold text-[#2B2118]">
+              {startIndex + 1}
+            </strong>
+            {' – '}
+            <strong className="font-bold text-[#2B2118]">
+              {endIndex}
+            </strong>
+            {' '}{yp.of}{' '}
+            <strong className="font-bold text-[#2B2118]">
+              {filteredTeachers.length}
+            </strong>
+            {' '}{yp.teachers}
+          </p>
+
+          {/* Page Buttons */}
+          {totalPages > 1 && (
+            <nav
+              aria-label={yp.paginationLabel}
+              className="flex flex-wrap items-center justify-center gap-1.5"
+            >
+              <button
+                type="button"
+                onClick={() => handlePageChange(currentPage - 1)}
+                disabled={currentPage === 1}
+                className="rounded-xl border border-[#DFD5C3] bg-white px-3 py-2 text-xs font-semibold text-[#635447] transition hover:border-[#A8762E] hover:text-[#8C5F20] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                ← {yp.previous}
+              </button>
+
+              {pageNumbers.map((page) => (
+                <button
+                  key={page}
+                  type="button"
+                  onClick={() => handlePageChange(page)}
+                  aria-current={
+                    currentPage === page ? 'page' : undefined
+                  }
+                  aria-label={`${yp.page} ${page}`}
+                  className={`h-9 min-w-9 rounded-xl border px-3 text-xs font-semibold transition ${
+                    currentPage === page
+                      ? 'border-[#A8762E] bg-[#A8762E] text-white'
+                      : 'border-[#DFD5C3] bg-white text-[#635447] hover:border-[#A8762E] hover:text-[#8C5F20]'
+                  }`}
+                >
+                  {page}
+                </button>
+              ))}
+
+              <button
+                type="button"
+                onClick={() => handlePageChange(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                className="rounded-xl border border-[#DFD5C3] bg-white px-3 py-2 text-xs font-semibold text-[#635447] transition hover:border-[#A8762E] hover:text-[#8C5F20] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {yp.next} →
+              </button>
+            </nav>
+          )}
+        </div>
+      )}
 
       {/* Quick Profile Modal */}
       {selectedTeacher && (
@@ -434,7 +547,7 @@ function YogisDirectoryContent() {
               <button
                 type="button"
                 onClick={() => setSelectedTeacher(null)}
-                aria-label="Close profile"
+                aria-label={yp.closeProfile}
                 className="rounded-lg border border-[#DFD5C3] bg-white px-2.5 py-1 text-xs font-bold text-[#2B2118]"
               >
                 ✕
@@ -487,7 +600,7 @@ function YogisDirectoryContent() {
                 href={`/yogis/${selectedTeacher.slug}`}
                 className="rounded-xl bg-[#A8762E] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#8C5F20]"
               >
-                View Profile &amp; Class Calendar →
+                {yp.viewProfile} →
               </Link>
             </div>
           </div>

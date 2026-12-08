@@ -116,8 +116,11 @@ export default function RetreatsPage() {
     sortOptions: typeof t.retreatsPage.sortOptions & {
       locationAsc?: string;
     };
-    prevPage?: string;
-    nextPage?: string;
+    showing?: string;
+    of?: string;
+    retreats?: string;
+    previous?: string;
+    next?: string;
     paginationLabel?: string;
   };
 
@@ -1020,64 +1023,88 @@ export default function RetreatsPage() {
             </div>
           )}
 
-          {/* Pagination */}
+          {/* Pagination - matching the other directory pages */}
           {totalPages > 1 && (
-            <nav
-              aria-label={rp.paginationLabel ?? 'Retreats pagination'}
-              className="mt-10 flex flex-wrap items-center justify-center gap-2"
-            >
-              <button
-                type="button"
-                disabled={currentPage === 1}
-                onClick={() => handlePageChange(currentPage - 1)}
-                className="rounded-xl border border-[#DFD5C3] bg-white px-4 py-2 text-xs font-semibold text-[#2B2118] transition hover:border-[#A8762E] disabled:cursor-not-allowed disabled:opacity-40"
+            <div className="mt-8 flex flex-col items-center justify-between gap-4 sm:flex-row">
+              {/* Results count */}
+              <p className="text-xs font-medium text-[#635447]">
+                {rp.showing ?? 'Showing'}{' '}
+                <span className="font-semibold text-[#2B2118]">
+                  {(currentPage - 1) * ITEMS_PER_PAGE + 1}
+                </span>
+                {' – '}
+                <span className="font-semibold text-[#2B2118]">
+                  {Math.min(
+                    currentPage * ITEMS_PER_PAGE,
+                    filteredRetreats.length
+                  )}
+                </span>{' '}
+                {rp.of ?? 'of'}{' '}
+                <span className="font-semibold text-[#2B2118]">
+                  {filteredRetreats.length}
+                </span>{' '}
+                {rp.retreats ?? 'retreats'}
+              </p>
+
+              {/* Page navigation */}
+              <nav
+                aria-label={rp.paginationLabel ?? 'Pagination'}
+                className="flex flex-wrap items-center justify-center gap-2"
               >
-                ← {rp.prevPage ?? 'Prev'}
-              </button>
+                <button
+                  type="button"
+                  disabled={currentPage === 1}
+                  onClick={() => handlePageChange(currentPage - 1)}
+                  className="rounded-xl border border-[#DFD5C3] bg-white px-4 py-2 text-xs font-semibold text-[#2B2118] transition hover:border-[#A8762E] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  ← {rp.previous ?? 'Previous'}
+                </button>
 
-              {pageNumbers.map((page, index) => {
-                const previous = pageNumbers[index - 1];
-                const showEllipsis =
-                  previous !== undefined && page - previous > 1;
+                {pageNumbers.map((page, index) => {
+                  const previousPageNumber = pageNumbers[index - 1];
+                  const showEllipsis =
+                    previousPageNumber !== undefined &&
+                    page - previousPageNumber > 1;
 
-                return (
-                  <span
-                    key={page}
-                    className="inline-flex items-center gap-2"
-                  >
-                    {showEllipsis && (
-                      <span className="px-1 text-xs font-semibold text-[#635447]">
-                        …
-                      </span>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => handlePageChange(page)}
-                      aria-current={
-                        currentPage === page ? 'page' : undefined
-                      }
-                      className={`h-9 min-w-9 rounded-xl px-3 text-xs font-semibold transition ${
-                        currentPage === page
-                          ? 'bg-[#2B2118] text-[#F7F3EB]'
-                          : 'border border-[#DFD5C3] bg-white text-[#2B2118] hover:border-[#A8762E]'
-                      }`}
+                  return (
+                    <span
+                      key={page}
+                      className="inline-flex items-center gap-2"
                     >
-                      {page}
-                    </button>
-                  </span>
-                );
-              })}
+                      {showEllipsis && (
+                        <span className="px-1 text-xs font-semibold text-[#635447]">
+                          …
+                        </span>
+                      )}
 
-              <button
-                type="button"
-                disabled={currentPage === totalPages}
-                onClick={() => handlePageChange(currentPage + 1)}
-                className="rounded-xl border border-[#DFD5C3] bg-white px-4 py-2 text-xs font-semibold text-[#2B2118] transition hover:border-[#A8762E] disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                {rp.nextPage ?? 'Next'} →
-              </button>
-            </nav>
+                      <button
+                        type="button"
+                        onClick={() => handlePageChange(page)}
+                        aria-current={
+                          currentPage === page ? 'page' : undefined
+                        }
+                        className={`h-9 min-w-9 rounded-xl px-3 text-xs font-semibold transition ${
+                          currentPage === page
+                            ? 'bg-[#2B2118] text-[#F7F3EB]'
+                            : 'border border-[#DFD5C3] bg-white text-[#2B2118] hover:border-[#A8762E]'
+                        }`}
+                      >
+                        {page}
+                      </button>
+                    </span>
+                  );
+                })}
+
+                <button
+                  type="button"
+                  disabled={currentPage === totalPages}
+                  onClick={() => handlePageChange(currentPage + 1)}
+                  className="rounded-xl border border-[#DFD5C3] bg-white px-4 py-2 text-xs font-semibold text-[#2B2118] transition hover:border-[#A8762E] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  {rp.next ?? 'Next'} →
+                </button>
+              </nav>
+            </div>
           )}
         </>
       ) : (
