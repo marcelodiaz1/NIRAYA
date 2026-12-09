@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
@@ -34,7 +33,10 @@ type SortOption = 'newest' | 'oldest' | 'title-asc' | 'reading-asc';
 
 const PAGE_SIZE = 12;
 
-function getLocalized(field: LocalizedText | undefined, locale: Locale): string {
+function getLocalized(
+  field: LocalizedText | undefined,
+  locale: Locale
+): string {
   if (!field) return '';
   return field[locale] || field.en || '';
 }
@@ -44,14 +46,10 @@ export default function BlogPage() {
 
   const copy = translations[locale]?.blogPage ?? translations.en.blogPage;
 
-  const paginationCopy = copy as typeof copy & {
-    previous?: string;
-    next?: string;
-    showing?: string;
-    of?: string;
-    posts?: string;
-    paginationLabel?: string;
-  };
+  const paginationCopy = copy as unknown as Record<
+    string,
+    string | undefined
+  >;
 
   const [posts, setPosts] = useState<BlogEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -68,18 +66,30 @@ export default function BlogPage() {
     async function loadPosts() {
       setLoading(true);
 
-      const supabase = getSupabaseBrowserClient();
+      try {
+        const supabase = getSupabaseBrowserClient();
 
-      const { data } = await supabase
-        .from('blogs')
-        .select('*')
-        .eq('published', true)
-        .order('published_at', { ascending: false });
+        const { data, error } = await supabase
+          .from('blogs')
+          .select('*')
+          .eq('published', true)
+          .order('published_at', { ascending: false });
 
-      if (!active) return;
+        if (!active) return;
 
-      setPosts((data as BlogEntry[]) || []);
-      setLoading(false);
+        if (error) {
+          console.error('Error loading blog posts:', error.message);
+          setPosts([]);
+          return;
+        }
+
+        setPosts((data as BlogEntry[]) || []);
+      } catch (error) {
+        console.error('Error loading blog posts:', error);
+        if (active) setPosts([]);
+      } finally {
+        if (active) setLoading(false);
+      }
     }
 
     loadPosts();
@@ -91,7 +101,9 @@ export default function BlogPage() {
 
   const categories = useMemo(() => {
     const set = new Set(
-      posts.map((p) => p.related_product_category?.trim()).filter(Boolean)
+      posts
+        .map((p) => p.related_product_category?.trim())
+        .filter(Boolean)
     );
 
     return Array.from(set).sort();
@@ -99,7 +111,9 @@ export default function BlogPage() {
 
   const locations = useMemo(() => {
     const set = new Set(
-      posts.map((p) => p.related_retreat_location?.trim()).filter(Boolean)
+      posts
+        .map((p) => p.related_retreat_location?.trim())
+        .filter(Boolean)
     );
 
     return Array.from(set).sort();
@@ -156,7 +170,14 @@ export default function BlogPage() {
         (b.reading_time_minutes || 5)
       );
     });
-  }, [posts, search, selectedCategory, selectedLocation, sortBy, locale]);
+  }, [
+    posts,
+    search,
+    selectedCategory,
+    selectedLocation,
+    sortBy,
+    locale,
+  ]);
 
   const totalPages = Math.max(
     1,
@@ -165,8 +186,15 @@ export default function BlogPage() {
 
   const safePage = Math.min(page, totalPages);
 
+  useEffect(() => {
+    if (page > totalPages) {
+      setPage(totalPages);
+    }
+  }, [page, totalPages]);
+
   const paginatedPosts = useMemo(() => {
     const start = (safePage - 1) * PAGE_SIZE;
+
     return filteredAndSorted.slice(start, start + PAGE_SIZE);
   }, [filteredAndSorted, safePage]);
 
@@ -175,38 +203,35 @@ export default function BlogPage() {
     setPage(1);
   }, [search, selectedCategory, selectedLocation, sortBy]);
 
-  // Build compact page numbers with ellipses.
+  // Handle page navigation.
+  const handlePageChange = (targetPage: number) => {
+    const clamped = Math.max(1, Math.min(totalPages, targetPage));
+
+    if (clamped === safePage) return;
+
+    setPage(clamped);
+  };
+
+  // Page numbers matching the Retreats page.
   const pageNumbers = useMemo(() => {
-    const pages: (number | 'ellipsis-start' | 'ellipsis-end')[] = [];
-
-    if (totalPages <= 5) {
-      for (let i = 1; i <= totalPages; i++) {
-        pages.push(i);
-      }
-
-      return pages;
+    if (totalPages <= 7) {
+      return Array.from(
+        { length: totalPages },
+        (_, index) => index + 1
+      );
     }
 
-    pages.push(1);
+    const pages = new Set<number>([
+      1,
+      totalPages,
+      safePage - 1,
+      safePage,
+      safePage + 1,
+    ]);
 
-    if (safePage > 3) {
-      pages.push('ellipsis-start');
-    }
-
-    const start = Math.max(2, safePage - 1);
-    const end = Math.min(totalPages - 1, safePage + 1);
-
-    for (let i = start; i <= end; i++) {
-      pages.push(i);
-    }
-
-    if (safePage < totalPages - 2) {
-      pages.push('ellipsis-end');
-    }
-
-    pages.push(totalPages);
-
-    return pages;
+    return Array.from(pages)
+      .filter((pageNumber) => pageNumber >= 1 && pageNumber <= totalPages)
+      .sort((a, b) => a - b);
   }, [safePage, totalPages]);
 
   const firstResult =
@@ -254,6 +279,7 @@ export default function BlogPage() {
           <button
             type="button"
             onClick={() => setViewMode('cards')}
+            aria-pressed={viewMode === 'cards'}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               viewMode === 'cards'
                 ? 'bg-[#A8762E] text-white'
@@ -266,6 +292,7 @@ export default function BlogPage() {
           <button
             type="button"
             onClick={() => setViewMode('table')}
+            aria-pressed={viewMode === 'table'}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               viewMode === 'table'
                 ? 'bg-[#A8762E] text-white'
@@ -284,12 +311,14 @@ export default function BlogPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={copy.searchPlaceholder}
+          aria-label={copy.searchPlaceholder}
           className="rounded-xl border border-[#DFD5C3] bg-[#F7F3EB]/50 px-3.5 py-2 text-sm text-[#2B2118]"
         />
 
         <select
           value={selectedCategory}
           onChange={(e) => setSelectedCategory(e.target.value)}
+          aria-label={copy.allCategories}
           className="rounded-xl border border-[#DFD5C3] bg-white px-3 py-2 text-xs font-medium text-[#2B2118]"
         >
           <option value="ALL">{copy.allCategories}</option>
@@ -304,6 +333,7 @@ export default function BlogPage() {
         <select
           value={selectedLocation}
           onChange={(e) => setSelectedLocation(e.target.value)}
+          aria-label={copy.allLocations}
           className="rounded-xl border border-[#DFD5C3] bg-white px-3 py-2 text-xs font-medium text-[#2B2118]"
         >
           <option value="ALL">{copy.allLocations}</option>
@@ -452,89 +482,86 @@ export default function BlogPage() {
         </div>
       )}
 
-      {/* Pagination */}
-      {filteredAndSorted.length > 0 && (
-        <div className="mt-8 border-t border-[#DFD5C3] pt-5">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            {/* Results summary */}
-            <p className="text-xs text-[#635447]">
-              {paginationCopy.showing ?? 'Showing'}{' '}
-              <span className="font-semibold text-[#2B2118]">
-                {firstResult}–{lastResult}
-              </span>{' '}
-              {paginationCopy.of ?? 'of'}{' '}
-              <span className="font-semibold text-[#2B2118]">
-                {filteredAndSorted.length}
-              </span>{' '}
-              {paginationCopy.posts ?? 'posts'}
-            </p>
+      {/* Pagination - matching Retreats page */}
+      {filteredAndSorted.length > 0 && totalPages > 1 && (
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-[#DFD5C3] pt-6 sm:flex-row">
+          {/* Results count */}
+          <p className="text-xs font-medium text-[#635447]">
+            {paginationCopy.showing ?? 'Showing'}{' '}
+            <span className="font-semibold text-[#2B2118]">
+              {firstResult}
+            </span>
+            {' – '}
+            <span className="font-semibold text-[#2B2118]">
+              {lastResult}
+            </span>{' '}
+            {paginationCopy.of ?? 'of'}{' '}
+            <span className="font-semibold text-[#2B2118]">
+              {filteredAndSorted.length}
+            </span>{' '}
+            {paginationCopy.posts ?? 'posts'}
+          </p>
 
-            {/* Page controls */}
-            {totalPages > 1 && (
-              <nav
-                aria-label={paginationCopy.paginationLabel ?? 'Pagination'}
-                className="flex flex-wrap items-center justify-center gap-1.5"
-              >
-                {/* Previous */}
-                <button
-                  type="button"
-                  disabled={safePage <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="flex h-9 items-center gap-1 rounded-xl border border-[#DFD5C3] bg-white px-3 text-xs font-semibold text-[#2B2118] transition hover:border-[#A8762E] hover:bg-[#F5ECDD] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#DFD5C3] disabled:hover:bg-white"
+          {/* Page navigation */}
+          <nav
+            aria-label={paginationCopy.paginationLabel ?? 'Blog pagination'}
+            className="flex flex-wrap items-center justify-center gap-1.5"
+          >
+            <button
+              type="button"
+              onClick={() => handlePageChange(safePage - 1)}
+              disabled={safePage === 1}
+              className="rounded-xl border border-[#DFD5C3] bg-white px-3.5 py-2 text-xs font-semibold text-[#635447] transition hover:border-[#A8762E] hover:text-[#8C5F20] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {paginationCopy.previous ?? 'Previous'} ←
+            </button>
+
+            {pageNumbers.map((pageNumber, index) => {
+              const previousPage = pageNumbers[index - 1];
+
+              const showEllipsis =
+                previousPage !== undefined &&
+                pageNumber - previousPage > 1;
+
+              return (
+                <div
+                  key={pageNumber}
+                  className="flex items-center gap-1.5"
                 >
-                  <span aria-hidden="true">←</span>
-                  <span>{paginationCopy.previous ?? 'Previous'}</span>
-                </button>
+                  {showEllipsis && (
+                    <span className="px-1 text-xs text-[#8A7B6D]">
+                      ...
+                    </span>
+                  )}
 
-                {/* Page numbers */}
-                {pageNumbers.map((item, index) => {
-                  if (typeof item !== 'number') {
-                    return (
-                      <span
-                        key={`${item}-${index}`}
-                        className="flex h-9 w-8 items-center justify-center text-xs text-[#8A7B6C]"
-                        aria-hidden="true"
-                      >
-                        …
-                      </span>
-                    );
-                  }
+                  <button
+                    type="button"
+                    onClick={() => handlePageChange(pageNumber)}
+                    aria-label={`Go to page ${pageNumber}`}
+                    aria-current={
+                      safePage === pageNumber ? 'page' : undefined
+                    }
+                    className={`h-9 min-w-9 rounded-xl border px-3 text-xs font-semibold transition ${
+                      safePage === pageNumber
+                        ? 'border-[#A8762E] bg-[#A8762E] text-white shadow-sm'
+                        : 'border-[#DFD5C3] bg-white text-[#635447] hover:border-[#A8762E] hover:text-[#8C5F20]'
+                    }`}
+                  >
+                    {pageNumber}
+                  </button>
+                </div>
+              );
+            })}
 
-                  const isActive = item === safePage;
-
-                  return (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => setPage(item)}
-                      aria-current={isActive ? 'page' : undefined}
-                      aria-label={`Page ${item}`}
-                      className={`flex h-9 min-w-9 items-center justify-center rounded-xl border px-3 text-xs font-semibold transition ${
-                        isActive
-                          ? 'border-[#A8762E] bg-[#A8762E] text-white shadow-sm'
-                          : 'border-[#DFD5C3] bg-white text-[#635447] hover:border-[#A8762E] hover:bg-[#F5ECDD] hover:text-[#2B2118]'
-                      }`}
-                    >
-                      {item}
-                    </button>
-                  );
-                })}
-
-                {/* Next */}
-                <button
-                  type="button"
-                  disabled={safePage >= totalPages}
-                  onClick={() =>
-                    setPage((p) => Math.min(totalPages, p + 1))
-                  }
-                  className="flex h-9 items-center gap-1 rounded-xl border border-[#DFD5C3] bg-white px-3 text-xs font-semibold text-[#2B2118] transition hover:border-[#A8762E] hover:bg-[#F5ECDD] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#DFD5C3] disabled:hover:bg-white"
-                >
-                  <span>{paginationCopy.next ?? 'Next'}</span>
-                  <span aria-hidden="true">→</span>
-                </button>
-              </nav>
-            )}
-          </div>
+            <button
+              type="button"
+              onClick={() => handlePageChange(safePage + 1)}
+              disabled={safePage === totalPages}
+              className="rounded-xl border border-[#DFD5C3] bg-white px-3.5 py-2 text-xs font-semibold text-[#635447] transition hover:border-[#A8762E] hover:text-[#8C5F20] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              → {paginationCopy.next ?? 'Next'}
+            </button>
+          </nav>
         </div>
       )}
     </div>

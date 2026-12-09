@@ -9,7 +9,21 @@ export interface LocalizedText {
 export type TimeSlot = 'Morning' | 'Afternoon' | 'Evening' | 'Weekends';
 export type ClassFormat = 'In-Person' | 'Online' | 'Private 1-on-1';
 export type CertificationLevel = 'RYT-200' | 'RYT-500' | 'E-RYT 500';
-export type ProductCategory = 'Mats' | 'Props' | 'Apparel' | 'Meditation';
+export type ProductCategory = 'Mats' | 'Props' | 'Apparel' | 'Meditation' |  "Block" | 
+  "Straps"|
+  "Bolster"|
+  "Wheel"|
+  "Towels"|
+  "Matbag"|
+  "Recovery"|
+  "Cork"|
+  "Bamboo"|
+  "Cotton"|
+  "Matcleaner"|
+  "Kneepad"|
+  "Roomdecor"|
+  "Timer"|
+  "Blanket";
 export type CategoryLabels = Record<ProductCategory, string>;
 
 export interface Teacher {

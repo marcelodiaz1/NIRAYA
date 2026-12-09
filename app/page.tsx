@@ -57,11 +57,27 @@ const HERO_SLIDES = [
 ];
 
 const PRODUCT_CATEGORIES: ('ALL' | ProductCategory)[] = [
-  'ALL',
-  'Mats',
-  'Props',
-  'Apparel',
-  'Meditation',
+  
+      'ALL',
+      'Mats',
+      'Props',
+      'Apparel',
+      'Meditation',
+      'Block',
+      'Straps',
+      'Bolster',
+      'Wheel',
+      'Towels',
+      'Matbag',
+      'Recovery',
+      'Cork',
+      'Bamboo',
+      'Cotton',
+      'Matcleaner',
+      'Kneepad',
+      'Roomdecor',
+      'Timer',
+      'Blanket'
 ];
 
 function toLocalizedText(
@@ -780,35 +796,7 @@ export default function HomePage() {
           </Link>
         </div>
 
-        {/* Category Filter Pills */}
-        <div className="mt-6 flex flex-wrap items-center gap-2">
-          {PRODUCT_CATEGORIES.map((cat) => {
-            const active = selectedProductCategory === cat;
-            const labelMap: Record<'ALL' | ProductCategory, string> = {
-              ALL: t.productsPage.categories.allCategories,
-              Mats: t.productsPage.categories.Mats,
-              Props: t.productsPage.categories.Props,
-              Apparel: t.productsPage.categories.Apparel,
-              Meditation: t.productsPage.categories.Meditation,
-            };
-
-            const label = labelMap[cat];
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedProductCategory(cat)}
-                className={`rounded-xl px-4 py-2 text-xs font-semibold transition-all duration-200 ${
-                  active
-                    ? 'scale-[1.02] bg-[#2B2118] text-[#F7F3EB] shadow-xs'
-                    : 'border border-[#DFD5C3] bg-white text-[#635447] hover:border-[#A8762E] hover:text-[#2B2118]'
-                }`}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
+        
 
         {loading ? (
           <CardsSkeleton />

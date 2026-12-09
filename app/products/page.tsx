@@ -12,10 +12,25 @@ type SortOption = 'featured' | 'priceAsc' | 'priceDesc' | 'ratingDesc';
 const ITEMS_PER_PAGE = 12;
 
 const CATEGORIES: ProductCategory[] = [
-  'Mats',
-  'Props',
-  'Apparel',
-  'Meditation',
+    "Mats",
+    "Props",
+    "Apparel",
+    "Meditation",
+    "Block",
+    "Straps",
+    "Bolster",
+    "Wheel",
+    "Towels",
+    "Matbag",
+    "Recovery",
+    "Cork",
+    "Bamboo",
+    "Cotton",
+    "Matcleaner",
+    "Kneepad",
+    "Roomdecor",
+    "Timer",
+    "Blanket"
 ];
 
 function toLocalizedText(
